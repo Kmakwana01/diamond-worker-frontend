@@ -1,3 +1,5 @@
+import { useApp } from "../../offline/ui";
+import { useTranslation } from "react-i18next";
 import React, { memo } from "react";
 import {
   View,
@@ -40,8 +42,10 @@ const FilterChips: React.FC<FilterChipsProps> = ({
   selectedFilter,
   onFilterChange,
 }) => {
+  const { c } = useApp();
+  const { t } = useTranslation();
   return (
-    <View style={styles.filterContainer}>
+    <View style={[styles.filterContainer, { backgroundColor: c.bg }]}>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
@@ -52,6 +56,7 @@ const FilterChips: React.FC<FilterChipsProps> = ({
             key={option.value}
             style={[
               styles.filterChip,
+              { backgroundColor: c.card, borderColor: c.line },
               selectedFilter === option.value && styles.filterChipActive,
             ]}
             onPress={() => onFilterChange(option.value)}
@@ -60,21 +65,18 @@ const FilterChips: React.FC<FilterChipsProps> = ({
             <Icon
               name={option.icon}
               size={moderateScale(16)}
-              color={
-                selectedFilter === option.value
-                  ? "#fff"
-                  : theme.colors.textSecondary
-              }
+              color={selectedFilter === option.value ? "#fff" : c.dim}
             />
             <Text
               style={[
                 styles.filterChipText,
+                { color: c.dim },
                 selectedFilter === option.value && styles.filterChipTextActive,
               ]}
               numberOfLines={1}
               ellipsizeMode="tail"
             >
-              {option.label}
+              {t("reports.filters." + option.value)}
             </Text>
           </TouchableOpacity>
         ))}
@@ -96,7 +98,8 @@ const styles = StyleSheet.create({
 
   filterChip: {
     // 🔥 FORCE SAME SIZE FOR ALL
-    width: CHIP_WIDTH,
+    minWidth: CHIP_WIDTH,
+    minHeight: 44,
     flexGrow: 0,
     flexShrink: 0,
 

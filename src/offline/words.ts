@@ -1,0 +1,243 @@
+import i18n from "../utils/i18n";
+const strings = `
+No reward ad is available right now. Please try again later.|હાલમાં રિવોર્ડ જાહેરાત ઉપલબ્ધ નથી. પછી ફરી પ્રયત્ન કરો.|अभी रिवॉर्ड विज्ञापन उपलब्ध नहीं है। कृपया बाद में प्रयास करें।
+Checking saved reward…|સાચવેલું રિવોર્ડ તપાસી રહ્યા છીએ…|सहेजा गया रिवॉर्ड जाँच रहे हैं…
+Preparing reward ads…|રિવોર્ડ જાહેરાતો તૈયાર થઈ રહી છે…|रिवॉर्ड विज्ञापन तैयार हो रहे हैं…
+Try again shortly|થોડી વારમાં ફરી પ્રયત્ન કરો|थोड़ी देर में फिर प्रयास करें
+Enable reward ads|રિવોર્ડ જાહેરાતો ચાલુ કરો|रिवॉर्ड विज्ञापन चालू करें
+Retry in|ફરી પ્રયત્ન કરો|फिर प्रयास करें
+seconds|સેકન્ડ|सेकंड
+Done reviewing|સમીક્ષા પૂર્ણ|समीक्षा पूरी
+Ad-free hour|જાહેરાત વિના એક કલાક|एक घंटा बिना विज्ञापन
+Ads paused until|જાહેરાતો આ સમય સુધી બંધ|इस समय तक विज्ञापन बंद
+Complete one optional rewarded ad to pause banner and full-screen ads for one hour.|બેનર અને પૂર્ણ-સ્ક્રીન જાહેરાતો એક કલાક માટે બંધ કરવા એક વૈકલ્પિક રિવોર્ડ જાહેરાત પૂર્ણ કરો.|बैनर और पूर्ण-स्क्रीन विज्ञापन एक घंटे बंद करने के लिए एक वैकल्पिक रिवॉर्ड विज्ञापन पूरा करें।
+Watch an ad for 1 ad-free hour|એક કલાક જાહેરાત વગર માટે જાહેરાત જુઓ|एक घंटा बिना विज्ञापन के लिए विज्ञापन देखें
+Loading ad…|જાહેરાત લોડ થઈ રહી છે…|विज्ञापन लोड हो रहा है…
+Load reward ad|રિવોર્ડ જાહેરાત લોડ કરો|रिवॉर्ड विज्ञापन लोड करें
+Ad unavailable. Try again later.|જાહેરાત ઉપલબ્ધ નથી. પછી ફરી પ્રયત્ન કરો.|विज्ञापन उपलब्ध नहीं है। बाद में प्रयास करें।
+Ads depend on availability. Your diary stays free to use.|જાહેરાતો ઉપલબ્ધતા પર આધારિત છે. તમારી ડાયરી મફત જ રહે છે.|विज्ञापन उपलब्धता पर निर्भर हैं। आपकी डायरी मुफ़्त रहती है।
+Advertisement|જાહેરાત|विज्ञापन
+Ad privacy choices|જાહેરાત ગોપનીયતા પસંદગીઓ|विज्ञापन की निजता के विकल्प
+Checking PIN…|પિન તપાસી રહ્યા છીએ…|पिन जाँचा जा रहा है…
+Use 6–12 digits for your PIN.|તમારા પિન માટે 6–12 અંકો વાપરો.|अपने पिन के लिए 6–12 अंक इस्तेमाल करें।
+The PINs do not match.|બંને પિન સરખા નથી.|दोनों पिन मेल नहीं खाते।
+Set up a screen lock in Android Settings first.|પહેલાં Android સેટિંગ્સમાં સ્ક્રીન લૉક સેટ કરો.|पहले Android सेटिंग्स में स्क्रीन लॉक सेट करें।
+Sun|રવિ|रवि
+Mon|સોમ|सोम
+Tue|મંગળ|मंगल
+Wed|બુધ|बुध
+Thu|ગુરુ|गुरु
+Fri|શુક્ર|शुक्र
+Sat|શનિ|शनि
+Previous copy|પાછલી નકલ|पिछली प्रति
+Box|બોક્સ|डिब्बा
+Packet|પેકેટ|पैकेट
+Trip|ફેરો|चक्कर
+Terms|શરતો|शर्तें
+On|ચાલુ|चालू
+Off|બંધ|बंद
+Save PDF|PDF સાચવો|PDF सहेजें
+Blank password saves readable data. Minimum 8 characters for encryption.|પાસવર્ડ વિના માહિતી વાંચી શકાશે. સુરક્ષા માટે ઓછામાં ઓછા ૮ અક્ષર.|खाली पासवर्ड से डेटा खुला रहेगा। सुरक्षा के लिए कम से कम 8 अक्षर रखें।
+Device lock limits access. The database is not encrypted.|ફોન લૉક પ્રવેશ રોકે છે. ડેટાબેઝ એન્ક્રિપ્ટેડ નથી.|फ़ोन लॉक पहुँच रोकता है। डेटाबेस एन्क्रिप्टेड नहीं है।
+Use device authentication to change or recover your PIN.|PIN બદલવા કે પાછો મેળવવા ફોન લૉકનો ઉપયોગ કરો.|PIN बदलने या वापस पाने के लिए फ़ोन लॉक का उपयोग करें।
+Cutting|કટિંગ|कटिंग
+Polishing|પોલિશિંગ|पॉलिशिंग
+Furniture|ફર્નિચર|फ़र्नीचर
+Repair|સમારકામ|मरम्मत
+Assembly|જોડાણ|असेंबली
+Maintenance|જાળવણી|रखरखाव
+Emergency|તાત્કાલિક|आपातकाल
+PipelineWork|પાઇપલાઇન|पाइपलाइन
+BathroomFitting|બાથરૂમ ફિટિંગ|बाथरूम फिटिंग
+MotorWork|મોટરનું કામ|मोटर का काम
+Helper|મદદનીશ|सहायक
+Contractor|ઠેકેદાર|ठेकेदार
+Home|હોમ|होम
+Diary|ડાયરી|डायरी
+Payments|ચુકવણીઓ|भुगतान
+Reports|અહેવાલ|रिपोर्ट
+Settings|સેટિંગ્સ|सेटिंग्स
+Add|ઉમેરો|जोड़ें
+Work|કામ|काम
+Payment|ચુકવણી|भुगतान
+Attendance|હાજરી|हाज़िरी
+Expense|ખર્ચ|खर्च
+Bonus|બોનસ|बोनस
+Deduction|કપાત|कटौती
+Opening|શરૂઆતની બાકી|शुरुआती शेष
+Diamond|હીરા|हीरा
+Textile|કાપડ|कपड़ा
+Factory|ફેક્ટરી|फैक्ट्री
+Construction|બાંધકામ|निर्माण
+Mason|કડિયો|राजमिस्त्री
+Labourer|દાડિયા|मज़दूर
+Carpenter|સુથાર|बढ़ई
+Plumber|પ્લમ્બર|प्लंबर
+Electrician|ઇલેક્ટ્રિશિયન|इलेक्ट्रीशियन
+Painter|રંગકામ|पेंटर
+Driver|ડ્રાઇવર|ड्राइवर
+Tailor|દરજી|दर्जी
+Mechanic|મિકેનિક|मैकेनिक
+Agriculture|ખેતી|खेती
+Delivery|ડિલિવરી|डिलीवरी
+Shop|દુકાન|दुकान
+Employee|કર્મચારી|कर्मचारी
+Freelancer|ફ્રીલાન્સર|फ्रीलांसर
+Other|અન્ય|अन्य
+Custom|પોતાનું|अपना
+Piece|નંગ|नग
+Day|દિવસ|दिन
+Hour|કલાક|घंटा
+Job|કામ દીઠ|प्रति काम
+Unit|એકમ|इकाई
+Salary|માસિક પગાર|मासिक वेतन
+Fixed|નિશ્ચિત|निश्चित
+Calendar days|મહિનાના દિવસો|महीने के दिन
+Scheduled days|કામના દિવસો|कार्य दिवस
+Present|હાજર|उपस्थित
+Half|અડધો દિવસ|आधा दिन
+Absent|ગેરહાજર|अनुपस्थित
+Paid leave|પગારી રજા|सवेतन छुट्टी
+Unpaid leave|બિનપગારી રજા|अवैतनिक छुट्टी
+Holiday|રજા|छुट्टी
+Weekly off|સાપ્તાહિક રજા|साप्ताहिक छुट्टी
+Advance|એડવાન્સ|अग्रिम
+Partial|આંશિક|आंशिक
+Settlement|પગાર હિસાબ|वेतन निपटान
+Cash|રોકડ|नकद
+Bank|બેંક|बैंक
+Cheque|ચેક|चेक
+Language|ભાષા|भाषा
+Your work, in one place|તમારા કામનો બધો હિસાબ|आपके काम का पूरा हिसाब
+Track earnings and payments offline|ઇન્ટરનેટ વિના કમાણી અને ચુકવણી નોંધો|बिना इंटरनेट कमाई और भुगतान लिखें
+Continue|આગળ|आगे
+Occupation|વ્યવસાય|पेशा
+How do you earn?|કમાણી કેવી રીતે કરો છો?|आप कैसे कमाते हैं?
+Get started|શરૂ કરો|शुरू करें
+Name|નામ|नाम
+Employer|માલિક|नियोक्ता
+Employers|માલિકો|नियोक्ता
+Personal|વ્યક્તિગત|व्यक्तिगत
+All|બધા|सभी
+Method|પદ્ધતિ|तरीका
+Rate|ભાવ|दर
+Quantity|જથ્થો|मात्रा
+Date|તારીખ|तारीख
+Title|કામનું નામ|नाम या विवरण
+Notes|નોંધ|नोट
+Amount|રકમ|राशि
+Save|સાચવો|सहेजें
+Cancel|રદ કરો|रद्द करें
+Back|પાછા|पीछे
+Delete|કાઢો|हटाएँ
+Edit|ફેરફાર|बदलें
+Copy|નકલ|कॉपी
+Today|આજે|आज
+Yesterday|ગઈકાલે|कल
+This week|આ અઠવાડિયું|इस सप्ताह
+Last week|ગત અઠવાડિયું|पिछला सप्ताह
+This month|આ મહિનો|इस महीने
+Last month|ગત મહિનો|पिछला महीना
+This year|આ વર્ષ|इस वर्ष
+Last year|ગત વર્ષ|पिछला वर्ष
+From|થી|से
+To|સુધી|तक
+Earned|કમાણી|कमाई
+Received|મળેલ|प्राप्त
+Outstanding|લેવાના બાકી|बकाया
+Through|સુધીનો હિસાબ|तक का हिसाब
+Net income|ચોખ્ખી આવક|शुद्ध आय
+Working days|કામના દિવસો|काम के दिन
+Add work|કામ ઉમેરો|काम जोड़ें
+Record payment|ચુકવણી નોંધો|भुगतान लिखें
+Recent activity|છેલ્લી નોંધો|हाल की गतिविधि
+No entries yet|હજુ નોંધ નથી|अभी कोई रिकॉर्ड नहीं
+Search|શોધો|खोजें
+More|વધુ|और
+Save and add another|સાચવીને બીજી નોંધ કરો|सहेजें और फिर जोड़ें
+Save template|નમૂનો સાચવો|टेम्पलेट सहेजें
+Templates|નમૂનાઓ|टेम्पलेट
+Time in minutes|મિનિટ|मिनट
+Start HH:mm|શરૂ HH:mm|शुरू HH:mm
+End HH:mm|અંત HH:mm|अंत HH:mm
+Break minutes|વિરામ મિનિટ|विराम मिनट
+Overtime minutes|વધારાની મિનિટ|ओवरटाइम मिनट
+Hourly overtime rate|વધારાનો કલાક દીઠ ભાવ|ओवरटाइम प्रति घंटा
+Unpaid days|બિનપગારી દિવસ|अवैतनिक दिन
+Reference|સંદર્ભ|संदर्भ
+Reimbursed|ભરપાઈ થઈ|प्रतिपूर्ति मिली
+Transport|મુસાફરી|यात्रा
+Food|ભોજન|खाना
+Tools|સાધનો|औज़ार
+Material|સામગ્રી|सामग्री
+Machine|મશીન|मशीन
+Rent|ભાડું|किराया
+Check values|વિગતો તપાસો|विवरण जाँचें
+Duplicate|આ નોંધ પહેલેથી છે અથવા વેતન બે વાર ગણાશે|यह रिकॉर्ड पहले से है या वेतन दो बार गिना जाएगा
+Try again|ફરી પ્રયત્ન કરો|फिर कोशिश करें
+Discard changes?|ફેરફારો છોડવા છે?|बदलाव छोड़ें?
+Confirm|ખાતરી કરો|पुष्टि करें
+Overpayment|વધારે ચુકવણી|अधिक भुगतान
+Balance after payment|ચુકવણી પછી બાકી|भुगतान के बाद शेष
+Archive|સંગ્રહમાં મૂકો|संग्रह करें
+Restore|પુનઃસ્થાપિત કરો|बहाल करें
+Theme|દેખાવ|थीम
+Auto|આપમેળે|स्वचालित
+Dark|ઘેરો|गहरा
+Light|આછો|हल्का
+Currency|ચલણ|मुद्रा
+Monthly goal|માસિક લક્ષ્ય|मासिक लक्ष्य
+Insights|વિશ્લેષણ|विश्लेषण
+Average|સરેરાશ|औसत
+Highest|સૌથી વધુ|सबसे अधिक
+Lowest|સૌથી ઓછું|सबसे कम
+Previous period|ગત સમયગાળો|पिछली अवधि
+Backup|બેકઅપ|बैकअप
+Backup and restore|બેકઅપ અને પુનઃસ્થાપના|बैकअप और बहाली
+Share|મોકલો|साझा करें
+Preview|પૂર્વદર્શન|पूर्वावलोकन
+Password|પાસવર્ડ|पासवर्ड
+Keep your password safe. It cannot be recovered.|પાસવર્ડ સાચવો. પાછો મળી શકશે નહીં.|पासवर्ड सुरक्षित रखें। इसे वापस नहीं पाया जा सकता।
+Replace all entries?|બધી નોંધો બદલવી છે?|सभी रिकॉर्ड बदलें?
+Clear local diary|સ્થાનિક ડાયરી ખાલી કરો|स्थानीय डायरी साफ़ करें
+Back up first. This cannot be undone.|પહેલા બેકઅપ લો. આ પાછું થઈ શકશે નહીં.|पहले बैकअप लें। इसे वापस नहीं कर सकेंगे।
+Saved|સાચવ્યું|सहेजा गया
+Old server records are unavailable. Import a backup or add an opening balance.|જૂની સર્વરની નોંધો ઉપલબ્ધ નથી. બેકઅપ લાવો અથવા શરૂઆતની બાકી ઉમેરો.|पुराने सर्वर के रिकॉर्ड उपलब्ध नहीं हैं। बैकअप लाएँ या शुरुआती शेष जोड़ें।
+Unlock|અનલૉક|अनलॉक
+Device lock|ફોન લૉક|फ़ोन लॉक
+Reminders|યાદ અપાવો|रिमाइंडर
+Help|મદદ|सहायता
+Privacy|ગોપનીયતા|गोपनीयता
+Add work to earn. Record only money received as payments. Back up before uninstalling.|કમાણી માટે કામ ઉમેરો. મળેલ રકમ જ ચુકવણીમાં નોંધો. એપ કાઢતા પહેલાં બેકઅપ લો.|कमाई के लिए काम जोड़ें। केवल मिली राशि भुगतान में लिखें। ऐप हटाने से पहले बैकअप लें।
+Calendar|કૅલેન્ડર|कैलेंडर
+Details|વિગતો|विवरण
+Schedule|સમય|समय
+Status|સ્થિતિ|स्थिति
+Filter|ગાળો|फ़िल्टर
+Time|સમય|समय
+Add daily wage|દૈનિક વેતન ઉમેરો|दैनिक वेतन जोड़ें
+Use a different date or remove the existing record.|બીજી તારીખ પસંદ કરો અથવા જૂની નોંધ કાઢો.|दूसरी तारीख चुनें या पुराना रिकॉर्ड हटाएँ।
+`
+  .trim()
+  .split("\n")
+  .map((line) => line.split("|"));
+export const languages: Record<string, string> = {
+  en: "English",
+  gu: "ગુજરાતી",
+  hi: "हिन्दी",
+};
+Object.keys(languages).forEach((lang, i) =>
+  i18n.addResourceBundle(
+    lang,
+    "offline",
+    Object.fromEntries(strings.map((row) => [row[0], row[i]])),
+  ),
+);
+export const translate = (lng: string) => (key: string) =>
+  i18n.t(key, {
+    lng,
+    ns: "offline",
+    keySeparator: false,
+    nsSeparator: false,
+    defaultValue: key,
+  }) as string;

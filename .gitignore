@@ -1,41 +1,148 @@
-# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+# DailyWork frontend — React Native / Expo with maintained native code.
+# Keep source, assets, tests, scripts, patches, release documents and lockfiles.
+# Android/iOS source is intentionally NOT ignored as a whole.
 
-# dependencies
+# Dependencies and package-manager caches
 node_modules/
+.npm/
+.pnpm-store/
+.yarn/cache/
+.yarn/unplugged/
+.yarn/install-state.gz
+.yarn/build-state.yml
 
-# Expo
+# Expo, Metro and generated web output
 .expo/
+.expo-shared/
+.metro-cache/
+.metro-health-check*
 dist/
 web-build/
 expo-env.d.ts
+*.jsbundle
+*.jsbundle.map
 
-# Native
+# TypeScript, lint and formatter caches
+*.tsbuildinfo
+.eslintcache
+.prettiercache
+
+# Generated Android output at ANY depth (including modules/diary-crypto/android)
+.gradle/
 .kotlin/
-*.orig.*
+.cxx/
+.externalNativeBuild/
+build/
+captures/
+local.properties
+*.iml
+*.hprof
+*.class
+*.dex
+*.apk
+*.aab
+*.aar
+/android/tmp.jar
+
+# This existing local file contains upload-signing credentials.
+# Move secrets into user/CI Gradle properties before tracking a sanitized
+# project gradle.properties. Do not remove this rule while it contains secrets.
+/android/gradle.properties
+gradle.properties.local
+
+# Signing keys, certificates and provisioning profiles
 *.jks
+*.keystore
 *.p8
 *.p12
+*.pfx
+*.pem
 *.key
 *.mobileprovision
+*.provisionprofile
 
-# Metro
-.metro-health-check*
+# Local environment files; only sanitized examples belong in Git
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+!.env.*.example
 
-# debug
+# Machine/account-specific service configuration
+google-services.json
+GoogleService-Info.plist
+service-account*.json
+serviceAccount*.json
+firebase-adminsdk*.json
+firebase-admin*.json
+credentials.json
+
+# iOS dependencies and generated Xcode output; keep native source/Podfile.lock
+Pods/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcuserdatad/
+*.xcscmblueprint
+*.xccheckout
+*.ipa
+*.dSYM/
+*.dSYM.zip
+/ios/.xcode.env.local
+/ios/Flutter/ephemeral/
+
+# Local financial data and database sidecars
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+/DailyWork-*.json
+/before-*.json
+
+# Test reports and generated coverage (keep tests and fixtures)
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+__pycache__/
+*.py[cod]
+
+# Logs, generated code dumps and temporary files
+*.log
 npm-debug.*
 yarn-debug.*
 yarn-error.*
+pnpm-debug.*
+*_log.txt
+/all_code.txt
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+*.orig
+*.orig.*
+*.rej
 
-# macOS
+# Editor-local settings; retain deliberate shared debug/task configuration
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/tasks.json
+!.vscode/launch.json
+.history/
+
+# Operating-system metadata
 .DS_Store
-*.pem
-
-# local env files
-.env*.local
-
-# typescript
-*.tsbuildinfo
-
-# generated native folders
-/ios
-/android
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/

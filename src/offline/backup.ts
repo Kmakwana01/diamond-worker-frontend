@@ -1,0 +1,291 @@
+import { getDocumentAsync } from "expo-document-picker";
+import * as File from "expo-file-system/legacy";
+import * as Sharing from "expo-sharing";
+import { getRandomBytesAsync, randomUUID } from "expo-crypto";
+import { deriveKey } from "./key";
+import { bytesToHex, hexToBytes, utf8ToBytes } from "@noble/hashes/utils";
+import { gcm } from "@noble/ciphers/aes";
+import {
+  database,
+  insert,
+  prefs,
+  setPrefs,
+  Entry,
+  Employer,
+  Template,
+  initial,
+  make,
+} from "./ledger";
+import { Fields, calculate, asCash, methods } from "./money";
+type Snapshot = {
+  format: "daily-work-1";
+  settings: Fields;
+  companies: Employer[];
+  templates: Template[];
+  entries: Entry[];
+};
+const saf = File.StorageAccessFramework;
+export async function saveAs(
+  name: string,
+  mime: string,
+  body: string,
+  share = false,
+  base64 = false,
+) {
+  const opts = base64 ? { encoding: File.EncodingType.Base64 } : undefined;
+  if (share) {
+    const uri = File.cacheDirectory + name;
+    await File.writeAsStringAsync(uri, body, opts);
+    await Sharing.shareAsync(uri, { mimeType: mime });
+    return false;
+  }
+  const dir = await saf.requestDirectoryPermissionsAsync();
+  if (!dir.granted) return false;
+  const uri = await saf.createFileAsync(dir.directoryUri, name, mime);
+  await File.writeAsStringAsync(uri, body, opts);
+  const read = await File.readAsStringAsync(uri, opts);
+  if (read !== body) throw Error("Check values");
+  return true;
+}
+async function snapshot() {
+  const db = await database();
+  let data: Snapshot | undefined;
+  await db.withExclusiveTransactionAsync(async (tx) => {
+    data = {
+      format: "daily-work-1",
+      settings: await prefs(tx),
+      companies: await tx.getAllAsync<Employer>("SELECT * FROM employers"),
+      templates: await tx.getAllAsync<Template>("SELECT * FROM templates"),
+      entries: await tx.getAllAsync<Entry>("SELECT * FROM entries"),
+    };
+  });
+  return data!;
+}
+async function cipher(pass: string, salt: Uint8Array, nonce: Uint8Array) {
+  if (pass.length < 8 || salt.length !== 16 || nonce.length !== 12)
+    throw Error("Password");
+  const key = await deriveKey(pass, salt);
+  return gcm(key, nonce);
+}
+export async function backup(pass: string, share = false) {
+  const snapshotData = await snapshot();
+  let body = JSON.stringify(snapshotData);
+  if (pass) {
+    const salt = await getRandomBytesAsync(16),
+      nonce = await getRandomBytesAsync(12);
+    const encrypted = (await cipher(pass, salt, nonce)).encrypt(
+      utf8ToBytes(body),
+    );
+    body = JSON.stringify({
+      format: "daily-work-aes-1",
+      salt: bytesToHex(salt),
+      nonce: bytesToHex(nonce),
+      data: bytesToHex(encrypted),
+    });
+  }
+  if (
+    await saveAs(
+      "DailyWork-" + Date.now() + ".json",
+      "application/json",
+      body,
+      share,
+    )
+  ) {
+    await (
+      await database()
+    ).runAsync(
+      "INSERT INTO backups VALUES(?,?,?,'SAF')",
+      randomUUID(),
+      Date.now(),
+      snapshotData.entries.length,
+    );
+    return true;
+  }
+  return false;
+}
+function requireValid(condition: unknown): asserts condition {
+  if (!condition) throw Error("Check values");
+}
+function fields(v: unknown): asserts v is Fields {
+  requireValid(
+    v &&
+      typeof v === "object" &&
+      !Array.isArray(v) &&
+      Object.values(v).every((x) => typeof x === "string" && x.length <= 1000),
+  );
+}
+export function validate(s: Snapshot) {
+  requireValid(
+    s.format === "daily-work-1" &&
+      Array.isArray(s.companies) &&
+      Array.isArray(s.entries) &&
+      Array.isArray(s.templates),
+  );
+  fields(s.settings);
+  requireValid(
+    ["en", "hi", "gu"].includes(s.settings.lang) &&
+      methods.includes(s.settings.method) &&
+      ["INR", "USD", "EUR", "GBP"].includes(s.settings.currency),
+  );
+  if (s.settings.goal) asCash(s.settings.goal);
+  const ids = new Set(s.companies.map((c) => c.id));
+  requireValid(
+    ids.size === s.companies.length &&
+      ids.has("personal") &&
+      ids.has(s.settings.employer),
+  );
+  const seen = new Set<string>();
+  for (const c of s.companies)
+    requireValid(
+      typeof c.id === "string" &&
+        c.id &&
+        typeof c.name === "string" &&
+        typeof c.details === "string" &&
+        [0, 1].includes(c.archived),
+    );
+  const records = new Set<Template>(s.entries);
+  for (const v of [...s.templates, ...s.entries]) {
+    requireValid(
+      !seen.has(v.id) &&
+        typeof v.id === "string" &&
+        v.id &&
+        ids.has(v.employer) &&
+        typeof v.title === "string",
+    );
+    seen.add(v.id);
+    const f = JSON.parse(v.data);
+    fields(f);
+    if (records.has(v)) {
+      requireValid("value" in v);
+      requireValid(
+        "created" in v &&
+          "modified" in v &&
+          "date" in v &&
+          typeof v.date === "string" &&
+          "kind" in v &&
+          typeof v.kind === "string",
+      );
+      requireValid(
+        Number.isSafeInteger(v.created) &&
+          Number.isSafeInteger(v.modified) &&
+          calculate(v.kind, v.date, f) === v.value,
+      );
+    } else requireValid(methods.includes(f.method));
+  }
+  return s;
+}
+export async function pick() {
+  const file = await getDocumentAsync({
+    copyToCacheDirectory: true,
+    type: "*/*",
+  });
+  if (file.canceled) return;
+  const a = file.assets[0];
+  requireValid((a.size || 0) < 64000000);
+  try {
+    return JSON.parse(await File.readAsStringAsync(a.uri));
+  } finally {
+    if (a.uri.startsWith(File.cacheDirectory || "cache:"))
+      await File.deleteAsync(a.uri, { idempotent: true });
+  }
+}
+export async function decode(raw: any, password: string) {
+  if (raw.format === "daily-work-aes-1") {
+    const decryptor = await cipher(
+      password,
+      hexToBytes(raw.salt),
+      hexToBytes(raw.nonce),
+    );
+    return validate(
+      JSON.parse(
+        new TextDecoder().decode(decryptor.decrypt(hexToBytes(raw.data))),
+      ),
+    );
+  }
+  return validate(raw);
+}
+export async function replace(s?: Snapshot) {
+  if (s) validate(s);
+  const db = await database();
+  const safety = JSON.stringify(await snapshot());
+  const path = File.documentDirectory + "before-" + randomUUID() + ".json";
+  await File.writeAsStringAsync(path, safety);
+  requireValid((await File.readAsStringAsync(path)) === safety);
+  await db.withExclusiveTransactionAsync(async (tx) => {
+    await tx.execAsync(
+      "DELETE FROM entries;DELETE FROM templates;DELETE FROM employers;DELETE FROM backups;",
+    );
+    for (const e of s?.companies || [
+      { id: "personal", name: "", details: "", archived: 0 },
+    ])
+      await tx.runAsync(
+        "INSERT INTO employers VALUES(?,?,?,?)",
+        e.id,
+        e.name,
+        e.details,
+        e.archived,
+      );
+    for (const v of s?.templates || [])
+      await tx.runAsync(
+        "INSERT INTO templates VALUES(?,?,?,?)",
+        v.id,
+        v.employer,
+        v.title,
+        v.data,
+      );
+    for (const e of s?.entries || []) await insert(tx, e);
+    const settings = { ...(s?.settings || initial) };
+    for (const key of Object.keys(settings))
+      if (key.startsWith("notify")) delete settings[key];
+    await setPrefs(settings, tx);
+  });
+  if (!s)
+    for (const name of await File.readDirectoryAsync(File.documentDirectory!))
+      if (/^before-.*\.json$/.test(name))
+        await File.deleteAsync(File.documentDirectory + name, {
+          idempotent: true,
+        });
+}
+export async function recovery() {
+  const folder = File.documentDirectory!;
+  const names = await File.readDirectoryAsync(folder);
+  const files = await Promise.all(
+    names
+      .filter((n) => /^before-.*\.json$/.test(n))
+      .map(async (name) => ({
+        name,
+        info: await File.getInfoAsync(folder + name),
+      })),
+  );
+  const last = files
+    .filter((f) => f.info.exists)
+    .sort(
+      (a, b) =>
+        (b.info.exists ? b.info.modificationTime : 0) -
+        (a.info.exists ? a.info.modificationTime : 0),
+    )[0];
+  requireValid(last);
+  return validate(JSON.parse(await File.readAsStringAsync(folder + last.name)));
+}
+// A deliberately narrow adapter for an authorized, single-user, normalized legacy export.
+export function legacy(raw: any, employer: string) {
+  requireValid(
+    raw.format === "daily-work-legacy-1" &&
+      raw.currency === "INR" &&
+      Array.isArray(raw.records),
+  );
+  return raw.records.map((r: any) => {
+    requireValid(
+      ["Work", "Payment"].includes(r.kind) &&
+        typeof r.id === "string" &&
+        r.id.length > 0 &&
+        typeof r.amount === "string",
+    );
+    const fields: Fields =
+      r.kind === "Work"
+        ? { method: "Fixed", rate: r.amount, job: "Other" }
+        : { amount: r.amount, type: "Other", channel: r.channel || "Other" };
+    const e = make(r.kind, employer, r.date, String(r.title || ""), fields);
+    return { ...e, id: "legacy-" + r.kind + "-" + r.id };
+  }) as Entry[];
+}

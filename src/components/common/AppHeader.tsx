@@ -1,15 +1,17 @@
+import { useApp } from "../../offline/ui";
 // src/components/common/AppHeader.tsx
 import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import { useTranslation } from "react-i18next";
 import { moderateScale, scale, verticalScale } from "react-native-size-matters";
-import { useSelector } from "react-redux";
-import { RootState } from "../../store/store";
 import theme from "../../styles/dashboard";
 
 // ✅ CATEGORY DISPLAY NAMES - Now using translation keys
-const CATEGORY_DISPLAY_CONFIG: Record<string, { nameKey: string; emoji: string }> = {
+const CATEGORY_DISPLAY_CONFIG: Record<
+  string,
+  { nameKey: string; emoji: string }
+> = {
   DIAMOND: { nameKey: "categories.diamondWorker", emoji: "💎" },
   PLUMBER: { nameKey: "categories.plumber", emoji: "🔧" },
   CARPENTER: { nameKey: "categories.carpenter", emoji: "🪵" },
@@ -46,30 +48,38 @@ const AppHeader: React.FC<AppHeaderProps> = ({
 }) => {
   const { t } = useTranslation();
 
-  // ✅ GET SELECTED CATEGORY FROM REDUX
-  const selectedCategory = useSelector(
-    (state: RootState) => state.category.selectedCategory
-  );
-
-  // ✅ GET DYNAMIC CATEGORY CONFIG AND TRANSLATE
-  const categoryConfig = CATEGORY_DISPLAY_CONFIG[selectedCategory || "DIAMOND"] || {
-    nameKey: "categories.worker",
-    emoji: "👤",
+  const { p, c, t: label } = useApp();
+  const config = CATEGORY_DISPLAY_CONFIG[p.job.toUpperCase()];
+  const symbols: Record<string, string> = {
+    Driver: "🚚",
+    Textile: "🧵",
+    Factory: "🏭",
+    Tailor: "✂️",
+    Mechanic: "🔧",
+    Agriculture: "🌾",
+    Delivery: "📦",
+    Shop: "🏪",
+    Employee: "💼",
+    Freelancer: "💻",
   };
-
-  const categoryName = t(categoryConfig.nameKey);
-
-  // ✅ DETERMINE HEADER TEXT
+  const name =
+    p.job === "Custom" ? p.custom : config ? t(config.nameKey) : label(p.job);
   const headerTitle = showCategory
-    ? `${categoryConfig.emoji} ${categoryName}`
+    ? (config?.emoji || symbols[p.job] || "👷") + " " + name
     : title || t("common.welcome");
-
-  const headerSubtitle = showCategory
-    ? t("home.welcomeBack")
-    : subtitle || "";
+  const headerSubtitle = showCategory ? t("home.welcomeBack") : subtitle || "";
 
   return (
-    <View style={[styles.header, { paddingTop: (insets.top || 0) + 10 }]}>
+    <View
+      style={[
+        styles.header,
+        {
+          backgroundColor: c.bg,
+          borderBottomColor: c.line,
+          paddingTop: (insets.top || 0) + 10,
+        },
+      ]}
+    >
       {/* Left Icon */}
       {leftIcon && (
         <TouchableOpacity
@@ -77,42 +87,41 @@ const AppHeader: React.FC<AppHeaderProps> = ({
           onPress={onLeftPress}
           activeOpacity={0.7}
         >
-          <Icon
-            name={leftIcon}
-            size={moderateScale(24)}
-            color={theme.colors.text}
-          />
+          <Icon name={leftIcon} size={moderateScale(24)} color={c.ink} />
         </TouchableOpacity>
       )}
 
       {/* Title & Subtitle */}
       <View style={styles.headerLeft}>
-        <Text style={styles.subtitle}>{headerSubtitle}</Text>
-        <Text style={styles.title}>{headerTitle}</Text>
+        <Text style={[styles.subtitle, { color: c.dim }]}>
+          {headerSubtitle}
+        </Text>
+        <Text style={[styles.title, { color: c.ink }]}>{headerTitle}</Text>
       </View>
 
       {/* Right Side - Profile or Custom Icon */}
       {rightIcon && (
         <TouchableOpacity
+          accessibilityLabel={label("Add")}
           style={styles.iconBtn}
           onPress={onRightPress}
           activeOpacity={0.7}
         >
-          <Icon
-            name={rightIcon}
-            size={moderateScale(22)}
-            color={theme.colors.text}
-          />
+          <Icon name={rightIcon} size={moderateScale(22)} color={c.ink} />
         </TouchableOpacity>
       )}
 
       {showProfile && (
         <TouchableOpacity
-          style={styles.profileBtn}
+          accessibilityLabel={label("Settings")}
+          style={[
+            styles.profileBtn,
+            { backgroundColor: c.card, borderColor: c.line },
+          ]}
           onPress={onProfilePress}
           activeOpacity={0.7}
         >
-          <Icon name="account" size={moderateScale(22)} color="#fff" />
+          <Icon name="account" size={moderateScale(22)} color={c.ink} />
         </TouchableOpacity>
       )}
     </View>

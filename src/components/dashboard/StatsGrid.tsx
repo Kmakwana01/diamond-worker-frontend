@@ -1,12 +1,10 @@
+import { useApp } from "../../offline/ui";
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import { useTranslation } from "react-i18next";
-import { useSelector } from 'react-redux';
-import { RootState } from '../../store/store';
-import { moderateScale, scale, verticalScale } from 'react-native-size-matters';
+import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import theme from "../../styles/dashboard";
-import { getCategoryStatsConfig } from '../../config/categoryStatsConfig';
 
 type Props = {
   stats?: {
@@ -24,36 +22,37 @@ const StatItem: React.FC<{
   value: string;
   bg: string;
   iconColor: string;
-}> = ({ icon, label, value, bg, iconColor }) => (
-  <View style={s.card}>
-    <View style={[s.iconSmall, { backgroundColor: bg }]}>
-      <Icon name={icon} size={moderateScale(18)} color={iconColor} />
+}> = ({ icon, label, value, bg, iconColor }) => {
+  const { c } = useApp();
+  return (
+    <View style={[s.card, { backgroundColor: c.card, borderColor: c.line }]}>
+      <View style={[s.iconSmall, { backgroundColor: bg }]}>
+        <Icon name={icon} size={moderateScale(18)} color={iconColor} />
+      </View>
+      <Text style={[s.value, { color: c.ink }]}>{value}</Text>
+      <Text style={[s.label, { color: c.dim, textAlign: "center" }]}>
+        {label}
+      </Text>
     </View>
-    <Text style={s.value}>{value}</Text>
-    <Text style={s.label}>{label}</Text>
-  </View>
-);
+  );
+};
 
 const StatsGrid: React.FC<Props> = ({ stats }) => {
   const { t } = useTranslation();
-  const { selectedCategory } = useSelector((state: RootState) => state.category);
-  
-  // Get category config for dynamic icon
-  const categoryConfig = getCategoryStatsConfig(selectedCategory);
-
+  const { p, money } = useApp();
+  const categoryConfig =
+    p.job === "Diamond"
+      ? { icon: "diamond-stone", color: "#3B82F6" }
+      : p.method === "Hour"
+        ? { icon: "clock-outline", color: "#00D9A3" }
+        : {
+            icon: p.job === "Driver" ? "car" : "cube-outline",
+            color: "#00D9A3",
+          };
   const totalEntries = stats?.totalEntries ?? 0;
   const totalQuantity = stats?.totalQuantity ?? 0;
-  const quantityLabel = stats?.quantityLabel ?? 'Items';
+  const quantityLabel = stats?.quantityLabel ?? "Items";
   const avgEarnings = stats?.avgEarnings ?? 0;
-
-  console.log('🎨 StatsGrid:', {
-    selectedCategory,
-    categoryIcon: categoryConfig.icon,
-    totalEntries,
-    totalQuantity,
-    quantityLabel,
-    avgEarnings,
-  });
 
   return (
     <View style={styles.row}>
@@ -76,7 +75,7 @@ const StatsGrid: React.FC<Props> = ({ stats }) => {
         label={t("home.avgPerEntry")}
         bg="#FFB80020"
         iconColor="#FFB800"
-        value={`₹${avgEarnings.toFixed(0)}`}
+        value={p.hidden === "1" ? "••••" : money(avgEarnings)}
       />
     </View>
   );
@@ -86,7 +85,7 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     gap: scale(theme.spacing.sm),
-    marginBottom: verticalScale(theme.spacing.lg),
+    marginBottom: verticalScale(12),
   },
 });
 
@@ -95,7 +94,7 @@ const s = StyleSheet.create({
     flex: 1,
     backgroundColor: theme.colors.surface,
     borderRadius: moderateScale(theme.radii.md),
-    padding: moderateScale(theme.spacing.md),
+    padding: moderateScale(10),
     alignItems: "center",
     borderWidth: 1,
     borderColor: theme.colors.border,
@@ -106,7 +105,7 @@ const s = StyleSheet.create({
     borderRadius: moderateScale(18),
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: verticalScale(6),
+    marginBottom: verticalScale(4),
   },
   value: {
     fontSize: moderateScale(18),

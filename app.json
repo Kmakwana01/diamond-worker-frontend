@@ -1,21 +1,14 @@
 {
   "expo": {
-    "name": "Diamond Work",
+    "name": "Daily Work",
     "slug": "diamond-work",
-    "version": "2.4.0",
-    "description": "Professional work tracking app for diamond workers. Track daily work, manage payments, generate reports.",
+    "version": "3.1.5",
+    "description": "Offline work diary, earnings, attendance and salary statements",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": false,
     "plugins": [
-      [
-        "@react-native-google-signin/google-signin",
-        {
-          "webClientId": "689727330976-k88f12dluq5k6q0kdjgvk0pelacnrsp1.apps.googleusercontent.com",
-          "iosUrlScheme": "com.googleusercontent.apps.689727330976"
-        }
-      ],
       [
         "expo-splash-screen",
         {
@@ -24,15 +17,26 @@
           "backgroundColor": "#F4F2FF"
         }
       ],
+      "expo-sqlite",
+      "expo-secure-store",
+      "expo-local-authentication",
+      "expo-notifications",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36
+          }
+        }
+      ],
       [
         "react-native-google-mobile-ads",
         {
-          "androidAppId": "ca-app-pub-6812441129105873~2152464772",
-          "iosAppId": "ca-app-pub-3940256099942544~1458002511"
+          "androidAppId": "ca-app-pub-3399958321382235~3051662879",
+          "delayAppMeasurementInit": true
         }
-      ],
-      "@react-native-firebase/app",
-      "expo-build-properties"
+      ]
     ],
     "splash": {
       "image": "./assets/splash-icon.png",
@@ -41,24 +45,20 @@
     },
     "android": {
       "package": "com.kmsoftx.dailywork",
-      "versionCode": 8,
-      "compileSdkVersion": 35,
-      "targetSdkVersion": 35,
+      "versionCode": 15,
+      "compileSdkVersion": 36,
+      "targetSdkVersion": 36,
       "minSdkVersion": 24,
-      "applicationName": "Diamond Work",
-      "description": "Track daily work entries, manage payment records, and generate detailed reports for diamond workers, carpenters, plumbers, and masons.",
-      "playStoreCategories": [
-        "BUSINESS",
-        "PRODUCTIVITY"
-      ],
+      "applicationName": "Daily Work",
+      "description": "Offline work diary, earnings, attendance and salary statements",
+      "playStoreCategories": ["BUSINESS", "PRODUCTIVITY"],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FFFFFF"
       },
       "permissions": [
-        "android.permission.INTERNET",
-        "android.permission.ACCESS_NETWORK_STATE",
-        "com.google.android.gms.permission.AD_ID"
+        "com.google.android.gms.permission.AD_ID",
+        "android.permission.ACCESS_NETWORK_STATE"
       ],
       "privacyPolicyUrl": "https://sites.google.com/view/dailywork-privacy-policy/home",
       "icon": "./assets/icon.png",
@@ -68,7 +68,17 @@
         "backgroundColor": "#F4F2FF"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "READ_MEDIA_VIDEO",
+        "READ_MEDIA_AUDIO",
+        "READ_MEDIA_IMAGES",
+        "RECORD_AUDIO",
+        "SYSTEM_ALERT_WINDOW",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
+      ],
+      "allowBackup": false
     },
     "ios": {
       "splash": {
@@ -82,6 +92,12 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "scheme": "Diamond Work"
+    "scheme": "diamondwork"
+  },
+  "react-native-google-mobile-ads": {
+    "android_app_id": "ca-app-pub-3399958321382235~3051662879",
+    "delay_app_measurement_init": true,
+    "optimize_initialization": true,
+    "optimize_ad_loading": true
   }
 }

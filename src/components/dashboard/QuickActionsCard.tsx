@@ -1,9 +1,10 @@
+import { useApp } from "../../offline/ui";
 import React from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import { useTranslation } from "react-i18next";
-import { moderateScale, scale, verticalScale } from 'react-native-size-matters';
+import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import theme from "../../styles/dashboard";
 
 interface ActionButton {
@@ -11,7 +12,7 @@ interface ActionButton {
   titleKey: string;
   subtitleKey: string;
   icon: string;
-  gradient: string[];
+  gradient: [string, string];
   iconBg: string;
   onPress: () => void;
 }
@@ -29,6 +30,7 @@ const QuickActionsCard: React.FC<QuickActionsCardProps> = ({
   onNavigateToPayments,
   onOpenAddWork,
 }) => {
+  const { c } = useApp();
   const { t } = useTranslation();
 
   const actions: ActionButton[] = [
@@ -74,8 +76,12 @@ const QuickActionsCard: React.FC<QuickActionsCardProps> = ({
     <View style={styles.container}>
       <View style={styles.header}>
         <View>
-          <Text style={styles.title}>{t("home.quickActions")}</Text>
-          <Text style={styles.subtitle}>{t("home.accessKeyFeatures")}</Text>
+          <Text style={[styles.title, { color: c.ink }]}>
+            {t("home.quickActions")}
+          </Text>
+          <Text style={[styles.subtitle, { color: c.dim }]}>
+            {t("home.accessKeyFeatures")}
+          </Text>
         </View>
         <View style={styles.decorativeDot} />
       </View>
@@ -84,29 +90,56 @@ const QuickActionsCard: React.FC<QuickActionsCardProps> = ({
         {actions.map((action) => (
           <TouchableOpacity
             key={action.id}
+            accessibilityRole="button"
+            accessibilityLabel={t(action.titleKey)}
             style={styles.actionWrapper}
             onPress={action.onPress}
             activeOpacity={0.75}
           >
             <LinearGradient
               colors={action.gradient}
-              style={styles.actionCard}
+              style={[
+                styles.actionCard,
+                { borderColor: c.line, backgroundColor: c.card },
+              ]}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
             >
-              <View style={[styles.cornerAccent, { backgroundColor: action.iconBg }]} />
-              
-              <View style={[styles.iconContainer, { backgroundColor: action.iconBg }]}>
-                <Icon name={action.icon} size={moderateScale(22)} color="#fff" />
+              <View
+                style={[
+                  styles.cornerAccent,
+                  { backgroundColor: action.iconBg },
+                ]}
+              />
+
+              <View
+                style={[
+                  styles.iconContainer,
+                  { backgroundColor: action.iconBg },
+                ]}
+              >
+                <Icon
+                  name={action.icon}
+                  size={moderateScale(22)}
+                  color="#fff"
+                />
               </View>
 
-              <View style={styles.textContent}>
-                <Text style={styles.actionTitle}>{t(action.titleKey)}</Text>
-                <Text style={styles.actionSubtitle}>{t(action.subtitleKey)}</Text>
+              <View style={[styles.textContent, { paddingRight: scale(19) }]}>
+                <Text style={[styles.actionTitle, { color: c.ink }]}>
+                  {t(action.titleKey)}
+                </Text>
+                <Text style={[styles.actionSubtitle, { color: c.dim }]}>
+                  {t(action.subtitleKey)}
+                </Text>
               </View>
 
               <View style={styles.arrowContainer}>
-                <Icon name="arrow-right" size={moderateScale(16)} color={action.iconBg} />
+                <Icon
+                  name="arrow-right"
+                  size={moderateScale(16)}
+                  color={action.iconBg}
+                />
               </View>
             </LinearGradient>
           </TouchableOpacity>
@@ -150,7 +183,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
-    rowGap: verticalScale(8)
+    rowGap: verticalScale(8),
   },
   actionWrapper: {
     width: "48.5%",
@@ -158,8 +191,8 @@ const styles = StyleSheet.create({
   actionCard: {
     backgroundColor: theme.colors.surface,
     borderRadius: moderateScale(theme.radii.md),
-    padding: moderateScale(12),
-    minHeight: verticalScale(100),
+    padding: moderateScale(10),
+    minHeight: verticalScale(90),
     borderWidth: 1,
     borderColor: theme.colors.border,
     position: "relative",
@@ -175,12 +208,12 @@ const styles = StyleSheet.create({
     opacity: 0.2,
   },
   iconContainer: {
-    width: moderateScale(40),
-    height: moderateScale(40),
+    width: moderateScale(36),
+    height: moderateScale(36),
     borderRadius: moderateScale(10),
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: verticalScale(8),
+    marginBottom: verticalScale(6),
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 3 },
     shadowOpacity: 0.3,
@@ -216,6 +249,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
 });
-
 
 export default React.memo(QuickActionsCard);

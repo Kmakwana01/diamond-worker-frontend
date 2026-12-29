@@ -1,5 +1,6 @@
+import { useApp } from "../../offline/ui";
 import React from "react";
-import { View, Text, StyleSheet } from "react-native";
+import { View, Text, StyleSheet, Pressable } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import { useTranslation } from "react-i18next";
@@ -7,6 +8,8 @@ import { moderateScale, scale, verticalScale } from "react-native-size-matters";
 import theme from "../../styles/dashboard";
 
 type Props = {
+  employerLabel?: string;
+  onChoose?: () => void;
   balance?: {
     remainingBalance?: number;
     totalEarnings?: number;
@@ -14,42 +17,64 @@ type Props = {
   } | null;
 };
 
-const formatCurrency = (amount?: number) =>
-  `₹${(amount ?? 0).toLocaleString("en-IN")}`;
-
-const BalanceCard: React.FC<Props> = ({ balance }) => {
+const BalanceCard: React.FC<Props> = ({ balance, employerLabel, onChoose }) => {
+  const { c, p, t: label, money, update } = useApp();
+  const formatCurrency = (v = 0) => (p.hidden === "1" ? "••••" : money(v));
   const { t } = useTranslation();
 
   return (
     <LinearGradient
       colors={["rgba(108, 92, 231, 0.2)", "rgba(162, 155, 254, 0.1)"]}
-      style={styles.balanceCard}
+      style={[styles.balanceCard, { borderColor: c.line }]}
     >
       <View style={styles.balanceRow}>
         <View style={styles.balanceLeft}>
-          <Text style={styles.balanceLabel}>{t("home.totalBalance")}</Text>
-          <Text style={styles.balanceAmount}>
+          <Pressable
+            disabled={!onChoose}
+            onPress={onChoose}
+            hitSlop={8}
+            accessibilityRole={onChoose ? "button" : undefined}
+          >
+            <Text
+              numberOfLines={1}
+              style={[styles.balanceLabel, { color: c.dim }]}
+            >
+              {(balance?.remainingBalance || 0) < 0
+                ? label("Advance")
+                : t("home.totalBalance")}
+              {employerLabel ? "  ·  " + employerLabel + "  ▾" : ""}
+            </Text>
+          </Pressable>
+          <Text style={[styles.balanceAmount, { color: c.ink }]}>
             {formatCurrency(balance?.remainingBalance)}
           </Text>
         </View>
-        <View style={styles.balanceIcon}>
+        <Pressable
+          accessibilityLabel={label("Privacy")}
+          onPress={() => update({ ...p, hidden: p.hidden === "1" ? "" : "1" })}
+          style={styles.balanceIcon}
+        >
           <Icon
-            name="wallet-outline"
+            name={p.hidden === "1" ? "eye-off-outline" : "wallet-outline"}
             size={moderateScale(28)}
-            color="#fff"
+            color={c.ink}
           />
-        </View>
+        </Pressable>
       </View>
 
-      <View style={styles.balanceStats}>
+      <View style={[styles.balanceStats, { borderTopColor: c.line }]}>
         <View style={styles.balanceStat}>
           <Icon
             name="arrow-up"
             size={moderateScale(16)}
             color={theme.colors.success}
           />
-          <Text style={styles.balanceStatLabel}>{t("home.earned")}</Text>
-          <Text style={styles.balanceStatValue}>
+          <Text style={[styles.balanceStatLabel, { color: c.dim }]}>
+            {t("home.earned")}
+          </Text>
+          <Text
+            style={[styles.balanceStatValue, { color: c.ink, flexShrink: 1 }]}
+          >
             {formatCurrency(balance?.totalEarnings)}
           </Text>
         </View>
@@ -60,8 +85,12 @@ const BalanceCard: React.FC<Props> = ({ balance }) => {
             size={moderateScale(16)}
             color={theme.colors.error}
           />
-          <Text style={styles.balanceStatLabel}>{t("home.paid")}</Text>
-          <Text style={styles.balanceStatValue}>
+          <Text style={[styles.balanceStatLabel, { color: c.dim }]}>
+            {t("home.paid")}
+          </Text>
+          <Text
+            style={[styles.balanceStatValue, { color: c.ink, flexShrink: 1 }]}
+          >
             {formatCurrency(balance?.totalPaid)}
           </Text>
         </View>
@@ -72,9 +101,9 @@ const BalanceCard: React.FC<Props> = ({ balance }) => {
 
 const styles = StyleSheet.create({
   balanceCard: {
-    padding: moderateScale(14),
+    padding: moderateScale(13),
     borderRadius: moderateScale(theme.radii.lg),
-    marginBottom: verticalScale(10),
+    marginBottom: verticalScale(8),
     borderWidth: 1,
     borderColor: theme.colors.border,
   },
@@ -110,7 +139,7 @@ const styles = StyleSheet.create({
   balanceStats: {
     flexDirection: "row",
     alignItems: "center",
-    paddingTop: verticalScale(10),
+    paddingTop: verticalScale(8),
     borderTopWidth: 1,
     borderTopColor: "rgba(255,255,255,0.08)",
   },
