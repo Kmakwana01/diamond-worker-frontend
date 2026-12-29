@@ -1,3 +1,4 @@
+import { canRecoverBanner } from "./lifecycle";
 import React, {
   createContext,
   useContext,
@@ -360,6 +361,24 @@ function BannerSlot({ visible }: { visible: boolean }) {
   );
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const lastFailure = useRef(0);
+  const wasVisible = useRef(visible);
+  useEffect(() => {
+    const returned = visible && !wasVisible.current;
+    wasVisible.current = visible;
+    if (
+      canRecoverBanner(
+        returned,
+        failed,
+        attempt,
+        lastFailure.current,
+        Date.now(),
+      )
+    ) {
+      setAttempt(0);
+      setFailed(false);
+    }
+  }, [visible, failed, attempt]);
   useEffect(() => {
     if (!failed || !visible || attempt >= 2) return;
     const retry = setTimeout(() => {
@@ -392,6 +411,7 @@ function BannerSlot({ visible }: { visible: boolean }) {
           console.info(
             `[DailyWorkAds] banner: failed (${adFailureCode(error)})`,
           );
+          lastFailure.current = Date.now();
           setFailed(true);
         }}
       />

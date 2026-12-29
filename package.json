@@ -1,20 +1,23 @@
 {
   "name": "dailywork",
-  "version": "3.1.5",
+  "version": "3.1.8",
   "main": "index.ts",
   "scripts": {
     "start": "react-native start",
     "android": "react-native run-android",
     "ios": "react-native run-ios",
     "web": "react-native start --web",
-    "build:android": "npm run ads:check && npm run native:sync && cd android && gradlew.bat assembleRelease",
-    "build:aab": "npm run ads:check && npm run native:sync && cd android && gradlew.bat bundleRelease",
+    "build:android": "node scripts/build-android.cjs apk",
+    "build:aab": "node scripts/build-android.cjs aab",
     "build:debug": "cd android && ./gradlew assembleDebug && cd ..",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test tests/money.test.ts tests/backup.test.cjs tests/ads.test.ts tests/fullscreen.test.ts tests/reward.test.ts && python tests/ledger.py",
+    "test": "tsx --test tests/medium.test.ts tests/reminders.test.cjs tests/operation.test.ts tests/derivation.test.ts tests/saves.test.cjs tests/money.test.ts tests/backup.test.cjs tests/ads.test.ts tests/fullscreen.test.ts tests/reward.test.ts && python tests/ledger.py",
     "native:sync": "node scripts/native.cjs",
     "test:ads": "tsx --test tests/ads.test.ts tests/fullscreen.test.ts tests/reward.test.ts",
-    "ads:check": "node scripts/check-ads.cjs"
+    "ads:check": "node scripts/check-ads.cjs",
+    "build:release": "node scripts/build-android.cjs both",
+    "native:check": "node scripts/check-native.cjs",
+    "source:snapshot": "node scripts/source-snapshot.cjs"
   },
   "dependencies": {
     "@babel/core": "^7.28.5",

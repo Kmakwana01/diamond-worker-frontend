@@ -44,10 +44,7 @@ local.properties
 *.aar
 /android/tmp.jar
 
-# This existing local file contains upload-signing credentials.
-# Move secrets into user/CI Gradle properties before tracking a sanitized
-# project gradle.properties. Do not remove this rule while it contains secrets.
-/android/gradle.properties
+# Public android/gradle.properties is maintained in source; credentials are local.
 gradle.properties.local
 
 # Signing keys, certificates and provisioning profiles
@@ -146,3 +143,6 @@ Thumbs.db
 ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
+
+# Private release-signing inputs (never commit)
+/android/signing.properties

@@ -1,0 +1,16 @@
+// Optional local mirror of public Maven dependencies. The standard build
+// works with configured repositories when this variable is not supplied.
+def cacheLocation = System.getenv('DAILYWORK_MAVEN_CACHE')
+if (cacheLocation) {
+    beforeProject { project ->
+        project.repositories.exclusiveContent {
+            forRepository {
+                project.repositories.maven { url = new File(cacheLocation).toURI() }
+            }
+            filter {
+                includeModule 'com.facebook.react', 'react-android'
+                includeModule 'com.facebook.react', 'hermes-android'
+            }
+        }
+    }
+}

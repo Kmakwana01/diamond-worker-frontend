@@ -1,3 +1,10 @@
+import { requireOptionalNativeModule } from "expo-modules-core";
+const screenPrivacy = requireOptionalNativeModule<{
+  protectScreen(enabled: boolean): Promise<void>;
+}>("DiaryCrypto");
+export async function protectDiaryScreen(enabled: boolean) {
+  if (screenPrivacy?.protectScreen) await screenPrivacy.protectScreen(enabled);
+}
 import React, { useState } from "react";
 import { Alert, View } from "react-native";
 import * as Secure from "expo-secure-store";
@@ -7,9 +14,7 @@ import { bytesToHex, hexToBytes } from "@noble/hashes/utils";
 import { Btn, Input, Txt, useApp } from "./ui";
 import * as Local from "expo-local-authentication";
 async function derive(pin: string, salt: string) {
-  return bytesToHex(
-    await deriveKey(pin, hexToBytes(salt)),
-  );
+  return bytesToHex(await deriveKey(pin, hexToBytes(salt)));
 }
 export async function device(label: string) {
   if ((await Local.getEnrolledLevelAsync()) === Local.SecurityLevel.NONE)
@@ -76,8 +81,7 @@ export function PIN({ unlock }: { unlock?: () => void }) {
     run(async () => {
       if (!disable && !/^\d{6,12}$/.test(pin))
         throw Error("Use 6–12 digits for your PIN.");
-      if (!disable && pin !== repeat)
-        throw Error("The PINs do not match.");
+      if (!disable && pin !== repeat) throw Error("The PINs do not match.");
       if (!(await device(t("Unlock")))) throw Error("Unlock");
       if (disable) await Secure.deleteItemAsync("diary-pin");
       else {
@@ -97,7 +101,12 @@ export function PIN({ unlock }: { unlock?: () => void }) {
     <View style={{ gap: 12, minWidth: 240 }}>
       <Input label="PIN (6–12)" value={pin} secret numeric set={set} />
       {unlock ? (
-        <Btn primary label={waiting ? "Checking PIN…" : "Unlock"} disabled={waiting || !pin} on={verify} />
+        <Btn
+          primary
+          label={waiting ? "Checking PIN…" : "Unlock"}
+          disabled={waiting || !pin}
+          on={verify}
+        />
       ) : (
         <>
           <Input label="Confirm" value={repeat} secret numeric set={check} />
@@ -105,7 +114,12 @@ export function PIN({ unlock }: { unlock?: () => void }) {
           <Txt>
             {t("Use device authentication to change or recover your PIN.")}
           </Txt>
-          <Btn primary label="Save" disabled={!/^\d{6,12}$/.test(pin) || pin !== repeat} on={() => save()} />
+          <Btn
+            primary
+            label="Save"
+            disabled={!/^\d{6,12}$/.test(pin) || pin !== repeat}
+            on={() => save()}
+          />
           <Btn label="Off" on={() => save(true)} />
         </>
       )}

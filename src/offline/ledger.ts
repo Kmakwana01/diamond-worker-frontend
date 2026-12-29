@@ -204,6 +204,20 @@ export async function insert(db: DB, e: Entry) {
     e.modified,
   );
 }
+export function sameEntry(a: Entry, b: Entry) {
+  return (
+    [
+      "id",
+      "employer",
+      "date",
+      "kind",
+      "title",
+      "data",
+      "value",
+      "created",
+    ] as const
+  ).every((key) => a[key] === b[key]);
+}
 export async function save(
   rows: Entry[],
   old?: Entry,
@@ -213,6 +227,22 @@ export async function save(
   await (
     await database()
   ).withExclusiveTransactionAsync(async (tx) => {
+    // A retry with the same draft IDs/content is already committed. Do not
+    // duplicate templates/preferences or overwrite a subsequently edited row.
+    if (rows.length) {
+      let replay = true;
+      for (const e of rows) {
+        const existing = await tx.getFirstAsync<Entry>(
+          "SELECT * FROM entries WHERE id=?",
+          e.id,
+        );
+        if (!existing || !sameEntry(existing, e)) {
+          replay = false;
+          break;
+        }
+      }
+      if (replay) return;
+    }
     if (
       old &&
       !(
@@ -355,7 +385,7 @@ export async function overview(f: Filter) {
 }
 
 export async function workCount(f: Filter) {
-  const { sql, args } = where({ ...f, kind: "Work" });
+  const { sql, args } = where(f);
   const result = await (
     await database()
   ).getFirstAsync<{ count: number; value: number }>(

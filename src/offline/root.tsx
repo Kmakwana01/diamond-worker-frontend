@@ -1,6 +1,6 @@
 import AppHeader from "../components/common/AppHeader";
 import i18n from "../utils/i18n";
-import { protectedDiary, Unlock } from "./privacy";
+import { protectedDiary, protectDiaryScreen, Unlock } from "./privacy";
 import React, {
   useEffect,
   useMemo,
@@ -34,7 +34,9 @@ import {
   Template,
   setPrefs,
 } from "./ledger";
+import { reconcileReminders, reminders } from "./reminders";
 import { kinds } from "./money";
+import { performOperation } from "./operation";
 import { translate } from "./words";
 import { Settings, Setup } from "./settings";
 import { Form } from "./form";
@@ -70,10 +72,15 @@ function Diary() {
   );
   const [panel, show] = useState<Panel>();
   const [busy, working] = useState(false);
+  const [refreshNeeded, setRefreshNeeded] = useState(false);
   const [workCompletions, completedWork] = useState(0);
   const dirty = useRef(false),
     guard = useRef(false),
     lock = useRef(false);
+  const interaction = useRef({ state, foreground });
+  interaction.current = { state, foreground };
+  const canInteract = () =>
+    interaction.current.state === "ready" && interaction.current.foreground;
   const scheme = useColorScheme();
   const dark =
     p.theme === "Dark" ||
@@ -104,6 +111,7 @@ function Diary() {
   async function boot() {
     try {
       lock.current = await protectedDiary();
+      await protectDiaryScreen(lock.current);
       await reload();
       status(lock.current ? "locked" : "ready");
     } catch (e) {
@@ -114,6 +122,7 @@ function Diary() {
   useEffect(() => {
     boot();
     const sub = AppState.addEventListener("change", (s) => {
+      interaction.current.foreground = s === "active";
       setForeground(s === "active");
       if (s === "background" && lock.current) status("locked");
       if (s === "active") dispatch(nav.actions.refresh());
@@ -125,6 +134,29 @@ function Diary() {
     if (state === "locked" || (state === "ready" && !p.ready))
       setStartupPending(false);
   }, [state, p.ready]);
+  useEffect(() => {
+    if (
+      state !== "ready" ||
+      !foreground ||
+      busy ||
+      (p.remindersPending !== "1" &&
+        !reminders.some((k) => p["notify" + k] === "1"))
+    )
+      return;
+    let active = true;
+    void reconcileReminders(t)
+      .then(() => {
+        if (active && canInteract())
+          void reload().catch(() => setRefreshNeeded(true));
+      })
+      .catch(() => {
+        if (active && canInteract())
+          void reload().catch(() => setRefreshNeeded(true));
+      });
+    return () => {
+      active = false;
+    };
+  }, [state, foreground, busy, p.remindersPending, p.reminderRevision]);
   const profileParent = useRef(false);
   function close() {
     if (profileParent.current && panel?.page !== "Settings" && p.ready) {
@@ -159,18 +191,73 @@ function Diary() {
     });
     return () => back.remove();
   }, [tab]);
-  async function run(fn: () => Promise<void>, stay = false) {
+  async function refreshSaved() {
+    try {
+      lock.current = await protectedDiary();
+      await protectDiaryScreen(lock.current);
+    } catch (error) {
+      status("error");
+      throw error;
+    }
+    await reload();
+    setRefreshNeeded(false);
+  }
+  async function retryRefresh() {
     if (guard.current) return;
     guard.current = true;
     working(true);
     try {
-      await fn();
-      lock.current = await protectedDiary();
-      await reload();
+      await refreshSaved();
+    } catch {
+      Alert.alert(
+        t("Saved"),
+        t("Your changes are saved. Refresh the screen to see them."),
+      );
+    } finally {
+      guard.current = false;
+      working(false);
+    }
+  }
+  async function run(
+    fn: () => Promise<void>,
+    stay = false,
+    afterCommit?: () => Promise<void>,
+  ) {
+    if (guard.current || !canInteract()) return;
+    guard.current = true;
+    working(true);
+    try {
       const newWork = panel?.page === "Work" && (!panel.row || !!panel.copy);
-      if (newWork) completedWork((n) => n + 1);
-      if (!stay) close();
-    } catch (err) {
+      const result = await performOperation(
+        fn,
+        () => {
+          dirty.current = false;
+          if (!stay) close();
+        },
+        refreshSaved,
+        afterCommit,
+      );
+      if (result.saved) {
+        // Release busy and signal the completed task in the same render, so
+        // existing work-break ad eligibility is preserved after a good refresh.
+        if (newWork && !result.refreshError) completedWork((n) => n + 1);
+        if (result.refreshError) {
+          setRefreshNeeded(true);
+          Alert.alert(
+            t("Saved"),
+            t("Your changes are saved. Refresh the screen to see them."),
+          );
+        } else if (result.followUpError) {
+          Alert.alert(
+            t("Saved"),
+            t(
+              "Your changes are saved. Maintenance is pending. Check Backup and restore or Reminders.",
+            ),
+          );
+        }
+        return;
+      }
+      const err = result.error;
       const msg = (err as Error).message || "";
       const key = /UNIQUE|Duplicate/.test(msg)
         ? "Duplicate"
@@ -183,6 +270,8 @@ function Diary() {
               "Unlock",
               "Password",
               "Reminders",
+              "Backup is too large or its size cannot be verified. Limit: 64 MB.",
+              "No valid recovery copy is available.",
               "No entries yet",
             ].includes(msg)
           ? msg
@@ -221,6 +310,7 @@ function Diary() {
         dirty,
         rev,
         busy,
+        canInteract,
       }}
     >
       <Advertising
@@ -282,6 +372,13 @@ function Diary() {
                 }
                 onProfilePress={() => open({ page: "Settings" })}
               />
+              {refreshNeeded && (
+                <Btn
+                  label="Refresh saved changes"
+                  icon="refresh-cw"
+                  on={() => void retryRefresh()}
+                />
+              )}
               <Home key={tab} tab={tab} go={go} />
               <DiaryBanner
                 visible={
@@ -295,7 +392,7 @@ function Diary() {
               <BottomNavigation tab={tab} dark={dark} go={go} />
               {panel && (
                 <Sheet
-                  visible={state !== "locked" || !foreground}
+                  visible={state === "ready" && foreground}
                   key={panel.page + String(panel.copy)}
                   title={panel.page}
                   editing={!!panel.row && !panel.copy}
@@ -314,6 +411,24 @@ function Diary() {
                 </Sheet>
               )}
             </>
+          )}
+          {!foreground && lock.current && (
+            <View
+              pointerEvents="auto"
+              style={{
+                position: "absolute",
+                top: 0,
+                bottom: 0,
+                left: 0,
+                right: 0,
+                backgroundColor: c.bg,
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+            >
+              <Icon name="lock" size={48} color={c.blue} />
+              <Txt bold>Daily Work</Txt>
+            </View>
           )}
           {state === "locked" && (
             <Modal

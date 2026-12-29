@@ -1,3 +1,8 @@
+import {
+  reminders,
+  reconcileReminders,
+  validateReminderSettings,
+} from "./reminders";
 import { Profile } from "./classic";
 import { AdPrivacyChoices } from "./ads";
 import { ImageBackground } from "react-native";
@@ -36,7 +41,15 @@ import {
   save,
   setPrefs,
 } from "./ledger";
-import { backup, pick, decode, replace, recovery, legacy } from "./backup";
+import {
+  backup,
+  pick,
+  decode,
+  replace,
+  recovery,
+  legacy,
+  finishRecoveryCleanup,
+} from "./backup";
 import { languages } from "./words";
 import { occupation, weekdays } from "./form";
 import {
@@ -54,56 +67,6 @@ import {
 } from "./ui";
 export async function authenticate(label: string) {
   return device(label);
-}
-const reminders = ["Work", "Attendance", "Salary", "Payment", "Backup"];
-async function schedule(f: Fields, t: (k: string) => string) {
-  const types = N.SchedulableTriggerInputTypes;
-  const active = reminders.filter((x) => f["notify" + x] === "1");
-  if (!active.length) {
-    await N.cancelAllScheduledNotificationsAsync();
-    return;
-  }
-  if (
-    !/^([01]\d|2[0-3]):[0-5]\d$/.test(f.time) ||
-    !/^([1-9]|1\d|2[0-8])$/.test(f.payday)
-  )
-    throw Error("Check values");
-  const [hour, minute] = f.time.split(":").map(Number);
-  await N.setNotificationChannelAsync("diary", {
-    name: "Daily Work",
-    importance: N.AndroidImportance.DEFAULT,
-  });
-  if (!(await N.requestPermissionsAsync()).granted) throw Error("Reminders");
-  const old = await N.getAllScheduledNotificationsAsync();
-  const added: string[] = [];
-  try {
-    for (const key of active) {
-      const monthly = key === "Salary" || key === "Payment";
-      const days = monthly
-        ? [0]
-        : key === "Backup"
-          ? [Number(f.off)]
-          : weekdays.map((_, i) => i).filter((i) => f["skip" + i] !== "1");
-      if (!days.length) throw Error("Check values");
-      for (const d of days) {
-        const base = { hour, minute, channelId: "diary" };
-        added.push(
-          await N.scheduleNotificationAsync({
-            content: { title: "Daily Work", body: t(key) },
-            trigger: monthly
-              ? { ...base, type: types.MONTHLY, day: Number(f.payday) }
-              : { ...base, type: types.WEEKLY, weekday: d + 1 },
-          }),
-        );
-      }
-    }
-  } catch (e) {
-    await Promise.all(added.map((i) => N.cancelScheduledNotificationAsync(i)));
-    throw e;
-  }
-  await Promise.all(
-    old.map((r) => N.cancelScheduledNotificationAsync(r.identifier)),
-  );
 }
 export function Setup({ first = false }: { first?: boolean }) {
   const { p, t, c, run, update, dirty } = useApp();
@@ -438,7 +401,7 @@ function Companies() {
   );
 }
 function Backups() {
-  const { p, t, run, rev } = useApp();
+  const { p, t, run, rev, canInteract } = useApp();
   const [pass, password] = useState(""),
     [last, setLast] = useState("");
   useEffect(() => {
@@ -454,7 +417,7 @@ function Backups() {
   const restore = (local = false) =>
     run(async () => {
       const raw = local ? await recovery() : await pick();
-      if (!raw) return;
+      if (!raw || !canInteract()) return;
       if (raw.format === "daily-work-legacy-1") {
         if (p.currency !== "INR") throw Error("Currency");
         const rows = legacy(raw, p.employer);
@@ -467,14 +430,19 @@ function Backups() {
         return;
       }
       const s = await decode(raw, pass);
+      if (!canInteract()) return;
       confirm(
         t,
         "Replace all entries?",
         () =>
-          run(async () => {
-            await replace(s);
-            await N.cancelAllScheduledNotificationsAsync();
-          }),
+          run(
+            () => replace(s),
+            false,
+            async () => {
+              await finishRecoveryCleanup();
+              await reconcileReminders(t);
+            },
+          ),
         t("Employers") +
           " " +
           s.companies.length +
@@ -516,6 +484,22 @@ function Backups() {
         />
         <Btn label="Restore" on={() => restore()} />
         <Btn label="Previous copy" on={() => restore(true)} />
+        <Btn
+          label="Retry maintenance"
+          on={() =>
+            run(
+              async () => {},
+              true,
+              async () => {
+                await finishRecoveryCleanup();
+                await reconcileReminders(t);
+              },
+            )
+          }
+        />
+        {(p.recoveryCleanupPending === "1" || p.remindersPending === "1") && (
+          <Txt>{t("Maintenance is pending. Your saved diary is safe.")}</Txt>
+        )}
       </Card>
       <Btn
         danger
@@ -525,10 +509,14 @@ function Backups() {
             t,
             "Clear local diary",
             () =>
-              run(async () => {
-                await replace();
-                await N.cancelAllScheduledNotificationsAsync();
-              }),
+              run(
+                () => replace(),
+                false,
+                async () => {
+                  await finishRecoveryCleanup();
+                  await reconcileReminders(t);
+                },
+              ),
             "Back up first. This cannot be undone.",
           )
         }
@@ -586,6 +574,9 @@ export function Settings({ page }: { page: string }) {
   if (page === "Reminders")
     return (
       <>
+        {p.remindersPending === "1" && (
+          <Txt>{t("Reminder setup is pending. Save to retry.")}</Txt>
+        )}
         {reminders.map((k) => (
           <Btn
             key={k}
@@ -619,10 +610,18 @@ export function Settings({ page }: { page: string }) {
           primary
           label="Save"
           on={() =>
-            run(async () => {
-              await schedule(f, t);
-              await setPrefs(f);
-            })
+            run(
+              async () => {
+                validateReminderSettings(f);
+                await setPrefs({
+                  ...f,
+                  remindersPending: "1",
+                  reminderRevision: randomUUID(),
+                });
+              },
+              false,
+              () => reconcileReminders(t, true),
+            )
           }
         />
       </>
@@ -631,7 +630,7 @@ export function Settings({ page }: { page: string }) {
   if (page === "Help")
     return (
       <>
-        <Head label="Daily Work 3.1.5" />
+        <Head label="Daily Work 3.1.6" />
         <Txt>
           {t(
             "Add work to earn. Record only money received as payments. Back up before uninstalling.",

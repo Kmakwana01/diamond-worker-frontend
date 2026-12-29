@@ -84,15 +84,36 @@ def enableMinifyInReleaseBuilds = (findProperty('android.enableMinifyInReleaseBu
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
-android {
-    signingConfigs {
-    release {
-        storeFile file(MYAPP_UPLOAD_STORE_FILE)
-        storePassword MYAPP_UPLOAD_STORE_PASSWORD
-        keyAlias MYAPP_UPLOAD_KEY_ALIAS
-        keyPassword MYAPP_UPLOAD_KEY_PASSWORD
+// Resolve signing from private local inputs, user Gradle properties or CI.
+// Public project settings must never contain upload credentials.
+def uploadSigning = new Properties()
+def uploadSigningFile = rootProject.file('signing.properties')
+if (uploadSigningFile.exists()) uploadSigningFile.withInputStream { uploadSigning.load(it) }
+def signingValue = { String name ->
+    System.getenv(name) ?: findProperty(name)?.toString() ?: uploadSigning.getProperty(name)
+}
+def signingNames = ['MYAPP_UPLOAD_STORE_FILE', 'MYAPP_UPLOAD_STORE_PASSWORD', 'MYAPP_UPLOAD_KEY_ALIAS', 'MYAPP_UPLOAD_KEY_PASSWORD']
+def signingReady = signingNames.every { signingValue(it) }
+gradle.taskGraph.whenReady { graph ->
+    def packagingRelease = graph.allTasks.any { it.project == project && it.name in ['assembleRelease', 'bundleRelease', 'packageRelease', 'packageReleaseBundle', 'validateSigningRelease'] }
+    if (packagingRelease) {
+        if (!signingReady) throw new GradleException('Release signing is missing. Configure android/signing.properties, user Gradle properties or MYAPP_UPLOAD_* environment variables. No unsigned/debug-signed release is allowed.')
+        if (signingValue('MYAPP_UPLOAD_KEY_ALIAS') == 'androiddebugkey' || file(signingValue('MYAPP_UPLOAD_STORE_FILE')).name == 'debug.keystore')
+            throw new GradleException('A debug keystore cannot sign a DailyWork release.')
     }
 }
+
+android {
+    signingConfigs {
+        release {
+            if (signingReady) {
+                storeFile file(signingValue('MYAPP_UPLOAD_STORE_FILE'))
+                storePassword signingValue('MYAPP_UPLOAD_STORE_PASSWORD')
+                keyAlias signingValue('MYAPP_UPLOAD_KEY_ALIAS')
+                keyPassword signingValue('MYAPP_UPLOAD_KEY_PASSWORD')
+            }
+        }
+    }
     ndkVersion rootProject.ext.ndkVersion
 
     buildToolsVersion rootProject.ext.buildToolsVersion
@@ -103,8 +124,8 @@ android {
         applicationId 'com.kmsoftx.dailywork'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 15
-        versionName "3.1.5"
+        versionCode 18
+        versionName "3.1.8"
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
     }
@@ -122,8 +143,8 @@ android {
         }
 release {
     signingConfig signingConfigs.release
-    minifyEnabled false
-    shrinkResources false
+    minifyEnabled true
+    shrinkResources true
     proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
 }
     }
@@ -191,4 +212,24 @@ dependencies {
 // DailyWork ad configuration inputs
 tasks.matching { it.name.startsWith('createBundle') && it.name.endsWith('JsAndAssets') }.configureEach {
     inputs.file(file('../../src/ads/config.json'))
+}
+
+// Verify the actual upload artifact, including AGP's automatically embedded mapping.
+tasks.register('verifyReleaseBundle') {
+    dependsOn 'bundleRelease'
+    doLast {
+        def bundle = layout.buildDirectory.file('outputs/bundle/release/app-release.aab').get().asFile
+        def mapping = layout.buildDirectory.file('outputs/mapping/release/mapping.txt').get().asFile
+        if (!mapping.isFile() || mapping.length() == 0) throw new GradleException('Release R8 mapping is missing')
+        new java.util.zip.ZipFile(bundle).withCloseable { zip ->
+            def entry = zip.getEntry('BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map')
+            if (entry == null) throw new GradleException('AAB is missing its deobfuscation mapping')
+            if (!java.util.Arrays.equals(zip.getInputStream(entry).bytes, mapping.bytes))
+                throw new GradleException('AAB mapping does not match this release')
+            def manifest = zip.getEntry('base/manifest/AndroidManifest.xml')
+            if (manifest == null || !new String(zip.getInputStream(manifest).bytes, java.nio.charset.StandardCharsets.UTF_8).contains('com.google.android.gms.permission.AD_ID'))
+                throw new GradleException('Compiled AAB manifest is missing AD_ID')
+        }
+        println 'Release AAB verified: matching R8 mapping embedded; AD_ID present in compiled manifest.'
+    }
 }

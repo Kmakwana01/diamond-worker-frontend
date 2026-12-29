@@ -123,12 +123,12 @@
         <li>PDF reports and CSV exports are readable files.</li>
         <li>Exported files and copies in other apps or cloud storage remain separate from the diary.</li>
       </ul>
-      <p>Before replacing imported data, the app can keep a local recovery copy of the previous diary. The local diary database and recovery copies are not encrypted by the app. Keep your device and exported files secure.</p>
+      <p>Before replacing imported data, the app writes and verifies a local recovery copy of the previous diary. It normally retains at most two recovery copies; failed cleanup can leave additional copies until maintenance is retried. Temporary shared JSON, CSV and PDF exports are eligible for removal from app cache after 24 hours during later export or maintenance operations. User-saved external files are never part of this cleanup. Supported backup files must be smaller than 64,000,000 bytes, including encryption overhead. The local diary database and recovery copies are not encrypted by the app. Keep your device and exported files secure.</p>
     </section>
 
     <section class="card">
       <h2>6. PIN and Device Authentication</h2>
-      <p>The optional app PIN is stored as a salted derived verification value in Android-protected app storage. It is not sent to us.</p>
+      <p>The optional app PIN is stored as a salted derived verification value in Android-protected app storage. It is not sent to us. With app lock enabled, the Android window requests screenshot and screen-recording protection and disables Recents screenshots where supported. The app also covers its content while backgrounded. System and device behavior may vary; this does not encrypt the database.</p>
       <p>For optional device authentication, Android checks your device credential or supported biometrics and returns an authentication result. The app does not receive your fingerprint or other biometric template.</p>
       <p><strong>PIN and device lock restrict access through the app. They do not encrypt the local diary database or files you have exported.</strong></p>
     </section>

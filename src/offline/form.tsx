@@ -4,7 +4,7 @@ import {
 } from "../config/categoryStatsConfig";
 import i18n from "../utils/i18n";
 import { View } from "react-native";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import { randomUUID } from "expo-crypto";
 
@@ -75,6 +75,8 @@ export function occupation(
 export const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 export function Form({ page, row, id, date, copy, amount, period }: Panel) {
   const { p, t, money, c, templates, employers, dirty, run, open } = useApp();
+  const draftEntries = useRef(new Map<string, Entry>());
+  const draftEmployer = useRef<string | undefined>(undefined);
   const [notes, showNotes] = useState(false);
   const [expanded, expand] = useState(false);
   const old = copy ? undefined : row;
@@ -218,7 +220,7 @@ export function Form({ page, row, id, date, copy, amount, period }: Panel) {
       run(async () => {
         if (page === "Employer") {
           if (!f.title?.trim()) throw Error("Check values");
-          const employer = id || randomUUID();
+          const employer = id || (draftEmployer.current ??= randomUUID());
           await saveEmployer(
             {
               id: employer,
@@ -240,7 +242,17 @@ export function Form({ page, row, id, date, copy, amount, period }: Panel) {
         const title =
           page === "Expense" && f.category !== "Custom" ? f.category : f.title;
         const dates = attendance ? [...new Set([f.date, ...extra])] : [f.date];
-        const rows = dates.map((d) => make(page, v.employer, d, title, v, old));
+        const rows = dates.map((d) => {
+          const entry = make(page, v.employer, d, title, v, old);
+          if (old) return entry;
+          const previous = draftEntries.current.get(d);
+          if (previous) {
+            entry.id = previous.id;
+            entry.created = previous.created;
+          }
+          draftEntries.current.set(d, entry);
+          return entry;
+        });
         await save(
           rows,
           old,
@@ -260,6 +272,7 @@ export function Form({ page, row, id, date, copy, amount, period }: Panel) {
             : { ...p, employer: v.employer },
         );
         if (again) {
+          draftEntries.current.clear();
           dirty.current = false;
           set({
             ...v,

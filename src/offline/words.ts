@@ -148,6 +148,15 @@ Outstanding|લેવાના બાકી|बकाया
 Through|સુધીનો હિસાબ|तक का हिसाब
 Net income|ચોખ્ખી આવક|शुद्ध आय
 Working days|કામના દિવસો|काम के दिन
+Refresh saved changes|સાચવેલા ફેરફારો ફરી લોડ કરો|सहेजे गए बदलाव फिर लोड करें
+Your changes are saved. Refresh the screen to see them.|તમારા ફેરફારો સાચવાયા છે. જોવા માટે સ્ક્રીન ફરી લોડ કરો.|आपके बदलाव सहेज दिए गए हैं। देखने के लिए स्क्रीन फिर लोड करें।
+Your changes are saved, but notification cleanup failed. Check Reminders.|ફેરફારો સાચવાયા છે, પણ સૂચનાઓ સાફ થઈ નથી. રિમાઇન્ડર્સ તપાસો.|बदलाव सहेज दिए गए हैं, लेकिन सूचनाएँ साफ नहीं हुईं। रिमाइंडर जाँचें।
+Retry maintenance|જાળવણી ફરી પ્રયાસ કરો|रखरखाव फिर करें
+Maintenance is pending. Your saved diary is safe.|જાળવણી બાકી છે. સાચવેલી ડાયરી સુરક્ષિત છે.|रखरखाव लंबित है। सहेजी हुई डायरी सुरक्षित है।
+Reminder setup is pending. Save to retry.|રિમાઇન્ડર સેટઅપ બાકી છે. ફરી પ્રયાસ કરવા સાચવો.|रिमाइंडर सेटअप लंबित है। फिर प्रयास करने के लिए सहेजें।
+Your changes are saved. Maintenance is pending. Check Backup and restore or Reminders.|ફેરફારો સાચવાયા છે. જાળવણી બાકી છે. બેકઅપ અથવા રિમાઇન્ડર્સ તપાસો.|बदलाव सहेजे गए हैं। रखरखाव लंबित है। बैकअप या रिमाइंडर जाँचें।
+Backup is too large or its size cannot be verified. Limit: 64 MB.|બેકઅપ મોટો છે અથવા માપ જાણી શકાયું નથી. મર્યાદા: 64 MB.|बैकअप बहुत बड़ा है या आकार जाँचा नहीं जा सका। सीमा: 64 MB।
+No valid recovery copy is available.|યોગ્ય પુનઃપ્રાપ્તિ નકલ ઉપલબ્ધ નથી.|मान्य पुनर्प्राप्ति प्रति उपलब्ध नहीं है।
 Add work|કામ ઉમેરો|काम जोड़ें
 Record payment|ચુકવણી નોંધો|भुगतान लिखें
 Recent activity|છેલ્લી નોંધો|हाल की गतिविधि

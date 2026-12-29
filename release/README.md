@@ -1,10 +1,10 @@
 # Release preparation
 
-The current build is version 3.1.5/code 15, package com.kmsoftx.dailywork. Versions 3.1.0/code 10 and 3.0.0/code 9 have separate historical artifacts and evidence.
+The current build is version 3.1.8/code 18, package com.kmsoftx.dailywork. Versions 3.1.0/code 10 and 3.0.0/code 9 have separate historical artifacts and evidence.
 
 This folder contains publication copy and release evidence. No production rollout or legal-page publication has been performed by this advertising integration work.
 
-- PRIVACY_POLICY.md and privacy-policy.html contain the updated policy for 3.1.5, including app-open ads and the expanded ad-free reward. Update the public page before releasing this change.
+- PRIVACY_POLICY.md and privacy-policy.html contain the updated local policy draft for 3.1.7, including app-open ads and the expanded ad-free reward. Update the public page before releasing this change.
 - TERMS_OF_USE.md contains the terms text.
 - PLAY_STORE_LISTING.md contains the proposed store listing, release notes, and reviewer notes.
 - DATA_SAFETY_WORKSHEET.md identifies proposed declarations and checks needed before submitting them.
@@ -16,3 +16,7 @@ The support contact and developer name are taken from the existing project and p
 
 
 ADS_315_VERIFICATION.md records the higher-frequency placement policy. REVENUE_OPTIMIZATION.md contains the manual AdMob settings and measurement procedure.
+
+PHASE1_HIGH_PRIORITY.md records the High-priority save-safety, Android 7 compatibility and clean-source signing/build fixes. BUILDING_ANDROID.md in the frontend root documents the maintained native-source workflow. PHASE2_MEDIUM_PRIORITY.md records the approved Medium implementation and its remaining device acceptance checks. Low tasks and optional features await owner approval.
+
+RELEASE_318_WARNINGS.md records the R8 mapping and compiled Advertising ID checks added for the next build, plus the remaining Play Console action for older active artifacts.

@@ -3,6 +3,12 @@ import * as File from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import { getRandomBytesAsync, randomUUID } from "expo-crypto";
 import { deriveKey } from "./key";
+import {
+  checkBackupSize,
+  utf8Size,
+  recoveryOrder,
+  RECOVERY_COPIES,
+} from "./file-policy";
 import { bytesToHex, hexToBytes, utf8ToBytes } from "@noble/hashes/utils";
 import { gcm } from "@noble/ciphers/aes";
 import {
@@ -32,6 +38,7 @@ export async function saveAs(
   share = false,
   base64 = false,
 ) {
+  await cleanupTemporaryExports().catch(() => {});
   const opts = base64 ? { encoding: File.EncodingType.Base64 } : undefined;
   if (share) {
     const uri = File.cacheDirectory + name;
@@ -70,7 +77,16 @@ async function cipher(pass: string, salt: Uint8Array, nonce: Uint8Array) {
 export async function backup(pass: string, share = false) {
   const snapshotData = await snapshot();
   let body = JSON.stringify(snapshotData);
+  checkBackupSize(utf8Size(body));
   if (pass) {
+    // The existing hex envelope doubles ciphertext bytes, including GCM tag.
+    const overhead = JSON.stringify({
+      format: "daily-work-aes-1",
+      salt: "0".repeat(32),
+      nonce: "0".repeat(24),
+      data: "",
+    }).length;
+    checkBackupSize(overhead + 2 * (utf8Size(body) + 16));
     const salt = await getRandomBytesAsync(16),
       nonce = await getRandomBytesAsync(12);
     const encrypted = (await cipher(pass, salt, nonce)).encrypt(
@@ -83,6 +99,7 @@ export async function backup(pass: string, share = false) {
       data: bytesToHex(encrypted),
     });
   }
+  checkBackupSize(utf8Size(body));
   if (
     await saveAs(
       "DailyWork-" + Date.now() + ".json",
@@ -181,15 +198,23 @@ export async function pick() {
   });
   if (file.canceled) return;
   const a = file.assets[0];
-  requireValid((a.size || 0) < 64000000);
   try {
-    return JSON.parse(await File.readAsStringAsync(a.uri));
+    const info =
+      typeof a.size === "number"
+        ? { exists: true, size: a.size }
+        : await File.getInfoAsync(a.uri);
+    checkBackupSize(info.exists && "size" in info ? info.size : NaN);
+    const text = await File.readAsStringAsync(a.uri);
+    checkBackupSize(utf8Size(text));
+    return JSON.parse(text);
   } finally {
     if (a.uri.startsWith(File.cacheDirectory || "cache:"))
       await File.deleteAsync(a.uri, { idempotent: true });
   }
 }
 export async function decode(raw: any, password: string) {
+  requireValid(raw && typeof raw === "object");
+  checkBackupSize(utf8Size(JSON.stringify(raw)));
   if (raw.format === "daily-work-aes-1") {
     const decryptor = await cipher(
       password,
@@ -208,9 +233,22 @@ export async function replace(s?: Snapshot) {
   if (s) validate(s);
   const db = await database();
   const safety = JSON.stringify(await snapshot());
-  const path = File.documentDirectory + "before-" + randomUUID() + ".json";
+  const path =
+    File.documentDirectory +
+    "before-" +
+    Date.now() +
+    "-" +
+    randomUUID() +
+    ".json";
   await File.writeAsStringAsync(path, safety);
   requireValid((await File.readAsStringAsync(path)) === safety);
+  // Only prune once a new safety copy has been fully written and read back.
+  try {
+    validate(JSON.parse(safety));
+    await pruneRecovery(path);
+  } catch {
+    console.warn("Recovery cleanup deferred");
+  }
   await db.withExclusiveTransactionAsync(async (tx) => {
     await tx.execAsync(
       "DELETE FROM entries;DELETE FROM templates;DELETE FROM employers;DELETE FROM backups;",
@@ -237,35 +275,75 @@ export async function replace(s?: Snapshot) {
     const settings = { ...(s?.settings || initial) };
     for (const key of Object.keys(settings))
       if (key.startsWith("notify")) delete settings[key];
+    settings.remindersPending = "1";
+    settings.recoveryCleanupPending = s ? "" : "1";
     await setPrefs(settings, tx);
   });
-  if (!s)
-    for (const name of await File.readDirectoryAsync(File.documentDirectory!))
-      if (/^before-.*\.json$/.test(name))
-        await File.deleteAsync(File.documentDirectory + name, {
-          idempotent: true,
-        });
 }
-export async function recovery() {
+export async function finishRecoveryCleanup() {
+  const current = await prefs();
+  await pruneRecovery(undefined, current.recoveryCleanupPending === "1");
+  await cleanupTemporaryExports();
+  if (current.recoveryCleanupPending === "1") {
+    const latest = await prefs();
+    await setPrefs({ ...latest, recoveryCleanupPending: "" });
+  }
+}
+export async function cleanupTemporaryExports() {
+  if (!File.cacheDirectory) return;
+  for (const name of await File.readDirectoryAsync(File.cacheDirectory)) {
+    if (!/^DailyWork-\d+\.(json|csv|pdf)$/.test(name)) continue;
+    const uri = File.cacheDirectory + name;
+    const info = await File.getInfoAsync(uri);
+    // Sharing can resolve before the receiving app reads the file.
+    if (info.exists && info.modificationTime * 1000 < Date.now() - 86400000)
+      await File.deleteAsync(uri, { idempotent: true });
+  }
+}
+async function recoveryFiles() {
   const folder = File.documentDirectory!;
   const names = await File.readDirectoryAsync(folder);
   const files = await Promise.all(
     names
-      .filter((n) => /^before-.*\.json$/.test(n))
-      .map(async (name) => ({
-        name,
-        info: await File.getInfoAsync(folder + name),
-      })),
+      .filter((n) => /^before-[a-z0-9-]+\.json$/i.test(n))
+      .map(async (name) => {
+        const info = await File.getInfoAsync(folder + name);
+        return {
+          name,
+          stamp: info.exists ? info.modificationTime : 0,
+          exists: info.exists,
+        };
+      }),
   );
-  const last = files
-    .filter((f) => f.info.exists)
-    .sort(
-      (a, b) =>
-        (b.info.exists ? b.info.modificationTime : 0) -
-        (a.info.exists ? a.info.modificationTime : 0),
-    )[0];
-  requireValid(last);
-  return validate(JSON.parse(await File.readAsStringAsync(folder + last.name)));
+  return recoveryOrder(files.filter((f) => f.exists));
+}
+async function pruneRecovery(protectedPath?: string, clear = false) {
+  const files = await recoveryFiles();
+  const protectedName = protectedPath?.slice(File.documentDirectory!.length);
+  const ordered = protectedName
+    ? [
+        ...files.filter((f) => f.name === protectedName),
+        ...files.filter((f) => f.name !== protectedName),
+      ]
+    : files;
+  for (const file of ordered.slice(clear ? 0 : RECOVERY_COPIES))
+    await File.deleteAsync(File.documentDirectory + file.name, {
+      idempotent: true,
+    });
+}
+export async function recovery() {
+  for (const file of await recoveryFiles()) {
+    try {
+      return validate(
+        JSON.parse(
+          await File.readAsStringAsync(File.documentDirectory + file.name),
+        ),
+      );
+    } catch {
+      /* Keep older valid copies usable if the latest file is damaged. */
+    }
+  }
+  throw Error("No valid recovery copy is available.");
 }
 // A deliberately narrow adapter for an authorized, single-user, normalized legacy export.
 export function legacy(raw: any, employer: string) {

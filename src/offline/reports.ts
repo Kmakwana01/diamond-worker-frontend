@@ -6,7 +6,7 @@ import { parseISO, subDays } from "date-fns";
 import { Filter, list, totals } from "./ledger";
 import { dayKey, fromCash } from "./money";
 import type { State } from "./ui";
-import { saveAs } from "./backup";
+import { saveAs, cleanupTemporaryExports } from "./backup";
 export async function report(ctx: State, f: Filter, mode: string) {
   const { p, t, money, employers } = ctx;
   const header = [
@@ -131,14 +131,22 @@ export async function report(ctx: State, f: Filter, mode: string) {
     width: 842,
     height: 595,
   });
-  if (mode === "PDF")
-    await Sharing.shareAsync(uri, { mimeType: "application/pdf" });
-  else
-    await saveAs(
-      file + ".pdf",
-      "application/pdf",
-      await FS.readAsStringAsync(uri, { encoding: FS.EncodingType.Base64 }),
-      false,
-      true,
-    );
+  if (mode === "PDF") {
+    await cleanupTemporaryExports().catch(() => {});
+    const shared = FS.cacheDirectory + file + ".pdf";
+    await FS.copyAsync({ from: uri, to: shared });
+    await FS.deleteAsync(uri, { idempotent: true });
+    await Sharing.shareAsync(shared, { mimeType: "application/pdf" });
+  } else
+    try {
+      await saveAs(
+        file + ".pdf",
+        "application/pdf",
+        await FS.readAsStringAsync(uri, { encoding: FS.EncodingType.Base64 }),
+        false,
+        true,
+      );
+    } finally {
+      await FS.deleteAsync(uri, { idempotent: true }).catch(() => {});
+    }
 }

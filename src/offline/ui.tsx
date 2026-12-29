@@ -67,11 +67,16 @@ export type State = {
   templates: Template[];
   open: (s: Panel) => void;
   close: () => void;
-  run: (fn: () => Promise<void>, stay?: boolean) => Promise<void>;
+  run: (
+    fn: () => Promise<void>,
+    stay?: boolean,
+    afterCommit?: () => Promise<void>,
+  ) => Promise<void>;
   update: (p: Fields) => void;
   dirty: React.MutableRefObject<boolean>;
   rev: number;
   busy: boolean;
+  canInteract: () => boolean;
 };
 export const Context = createContext<State>(null!);
 export const useApp = () => useContext(Context);
@@ -340,7 +345,12 @@ export function Sheet({
   visible = true,
   children,
   back,
-}: Children & { title: string; editing?: boolean; visible?: boolean; back: () => void }) {
+}: Children & {
+  title: string;
+  editing?: boolean;
+  visible?: boolean;
+  back: () => void;
+}) {
   const { c, busy, p, t } = useApp();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -371,7 +381,12 @@ export function Sheet({
 
   const preset = CATEGORY_STATS_CONFIG[p.job.toUpperCase() as CategoryId];
   return (
-    <Modal transparent visible={visible} onRequestClose={back} animationType="slide">
+    <Modal
+      transparent
+      visible={true}
+      onRequestClose={visible ? back : () => {}}
+      animationType="slide"
+    >
       <View
         style={{
           flex: 1,
@@ -379,9 +394,15 @@ export function Sheet({
           justifyContent: full ? "flex-start" : "flex-end",
         }}
       >
-        {!full && <Pressable onPress={back} style={{ flex: 1 }} />}
+        {!full && (
+          <Pressable onPress={visible ? back : undefined} style={{ flex: 1 }} />
+        )}
         <Container
+          pointerEvents={visible ? "auto" : "none"}
+          accessibilityElementsHidden={!visible}
+          importantForAccessibility={visible ? "auto" : "no-hide-descendants"}
           style={{
+            opacity: visible ? 1 : 0,
             maxHeight: full ? "100%" : "91%",
             height: full ? height : undefined,
             backgroundColor: c.bg,
@@ -456,14 +477,29 @@ export function Sheet({
               paddingBottom: Math.max(20, insets.bottom + 12),
             }}
           >
-            <View
-              style={{ gap: full ? 16 : 12 }}
-              collapsable={false}
-            >
+            <View style={{ gap: full ? 16 : 12 }} collapsable={false}>
               {children}
             </View>
           </ScrollView>
         </Container>
+        {!visible && (
+          <View
+            pointerEvents="auto"
+            style={{
+              position: "absolute",
+              top: 0,
+              bottom: 0,
+              left: 0,
+              right: 0,
+              backgroundColor: c.bg,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Icon name="lock" size={48} color={c.blue} />
+            <Txt bold>Daily Work</Txt>
+          </View>
+        )}
       </View>
     </Modal>
   );

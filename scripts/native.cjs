@@ -1,4 +1,6 @@
-// Idempotent changes for the existing, git-ignored Android tree.
+// Idempotent synchronization for the maintained Android source tree.
+// Do not regenerate it with expo prebuild --clean.
+require("./check-native.cjs");
 const fs = require("fs");
 const app = require("../app.json");
 const version = app.expo.version;

@@ -33,11 +33,11 @@ You choose whether to export a backup, CSV, or PDF and where to save it. If you 
 
 A backup with a password is encrypted. A backup saved without a password is readable. Keep backup passwords safe. We cannot retrieve a forgotten backup password. Reports and CSV files are readable files.
 
-Before replacing imported data, the app can retain a local recovery copy of the previous diary. The local database and these recovery copies are not encrypted by the app. Optional PIN and device lock restrict access through the app. They do not encrypt the local diary or files you have exported.
+Before replacing imported data, the app writes and verifies a local recovery copy of the previous diary. It normally retains at most two recovery copies; failed cleanup can leave additional copies until maintenance is retried. Temporary shared JSON, CSV and PDF exports are eligible for removal from app cache after 24 hours during later export or maintenance operations. User-saved external files are never part of this cleanup. Supported backup files must be smaller than 64,000,000 bytes, including encryption overhead. The local database and these recovery copies are not encrypted by the app. Optional PIN and device lock restrict access through the app. They do not encrypt the local diary or files you have exported.
 
 ## PIN, device authentication, and reminders
 
-The optional app PIN is stored as a salted derived value in Android-protected app storage. It is not sent to us. For optional device authentication, Android checks the device credential or supported biometrics and returns an authentication result. The app does not receive your fingerprint or other biometric template.
+The optional app PIN is stored as a salted derived value in Android-protected app storage. It is not sent to us. For optional device authentication, Android checks the device credential or supported biometrics and returns an authentication result. The app does not receive your fingerprint or other biometric template. With app lock enabled, the Android window requests screenshot and screen-recording protection and disables Recents screenshots where supported. The app also covers its content while backgrounded. System and device behavior may vary; this does not encrypt the database.
 
 Reminders are scheduled locally when you enable them. Android notification permission allows the app to display them. Reboot handling supports scheduled reminders. Device and battery settings can affect delivery. You can disable reminders in the app or Android settings.
 

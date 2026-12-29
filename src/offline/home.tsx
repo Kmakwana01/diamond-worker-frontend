@@ -1,3 +1,4 @@
+import { QueryGeneration } from "./lifecycle";
 import {
   Action,
   MonthBar,
@@ -11,8 +12,14 @@ import BalanceCard from "../components/dashboard/BalanceCard";
 import QuickActionsCard from "../components/dashboard/QuickActionsCard";
 import StatsGrid from "../components/dashboard/StatsGrid";
 import i18n from "../utils/i18n";
-import React, { useEffect, useState } from "react";
-import { View, FlatList, Pressable, ActivityIndicator } from "react-native";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  View,
+  FlatList,
+  Pressable,
+  ActivityIndicator,
+  AppState,
+} from "react-native";
 import Icon from "react-native-vector-icons/Feather";
 import {
   format,
@@ -91,7 +98,7 @@ function range(i: number, d = new Date()) {
           : [startOfYear(x), endOfYear(x)];
   return dates.map(dayKey);
 }
-async function load(f: Filter) {
+async function load(f: Filter, home = false) {
   const all = { employer: f.employer };
   const period = { ...all, from: f.from, to: f.to };
   const prev = addDays(parseISO(f.from!), -1);
@@ -130,7 +137,7 @@ async function load(f: Filter) {
     }),
     totals(period),
     production(f),
-    workCount(f),
+    workCount(home ? { ...f, kind: "Work" } : f),
   ]);
   return {
     periodSummary,
@@ -245,14 +252,52 @@ export function Home({ tab, go }: { tab: string; go: (page: string) => void }) {
   const [retry, again] = useState(0);
   const [more, hasMore] = useState(false);
   const [from, to] = dates;
+  const todayRef = useRef(dayKey());
+  useEffect(() => {
+    const rollover = () => {
+      if (AppState.currentState !== "active") return;
+      const today = dayKey();
+      if (todayRef.current === today) return;
+      todayRef.current = today;
+      if (home) {
+        setDates(range(4));
+        selectDay("");
+      }
+      again((n) => n + 1);
+    };
+    const listener = AppState.addEventListener("change", (state) => {
+      if (state === "active") rollover();
+    });
+    const timer = setInterval(rollover, 60000);
+    return () => {
+      listener.remove();
+      clearInterval(timer);
+    };
+  }, [home]);
   const start = React.useMemo(() => parseISO(from), [from]);
   const f: Filter = { from, to, employer, kind, method, search };
+  const queryKey = JSON.stringify([
+    from,
+    to,
+    kind,
+    method,
+    search,
+    rev,
+    employer,
+    day,
+    retry,
+  ]);
+  const queryGate = useRef(new QueryGeneration());
+  const queryToken = queryGate.current.select(queryKey);
+  const currentData = useRef(data);
+  currentData.current = data;
   useEffect(() => {
+    const token = queryGate.current.select(queryKey);
     let live = true;
     const timer = setTimeout(
       async () => {
         try {
-          const result = await load(f);
+          const result = await load(f, home);
           if (day) result.rows = await list({ ...f, from: day, to: day });
           if (live) {
             change(result);
@@ -267,6 +312,7 @@ export function Home({ tab, go }: { tab: string; go: (page: string) => void }) {
     );
     return () => {
       live = false;
+      queryGate.current.invalidate(token);
       clearTimeout(timer);
     };
   }, [from, to, kind, method, search, rev, employer, day, retry]);
@@ -863,7 +909,16 @@ export function Home({ tab, go }: { tab: string; go: (page: string) => void }) {
                     60,
                     data!.rows.length,
                   );
-                  change({ ...data!, rows: [...data!.rows, ...rows] });
+                  if (
+                    !queryGate.current.current(queryToken) ||
+                    currentData.current !== data
+                  )
+                    return;
+                  change((current) =>
+                    current && current === data
+                      ? { ...current, rows: [...current.rows, ...rows] }
+                      : current,
+                  );
                   hasMore(rows.length === 60);
                 }, true)
               }

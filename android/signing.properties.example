@@ -1,0 +1,7 @@
+# Copy to signing.properties (ignored), or provide these through user Gradle
+# properties / CI environment. Never commit actual signing values.
+# Relative store paths resolve from android/app; an absolute path also works.
+MYAPP_UPLOAD_STORE_FILE=/absolute/path/to/upload.keystore
+MYAPP_UPLOAD_STORE_PASSWORD=replace-locally
+MYAPP_UPLOAD_KEY_ALIAS=replace-locally
+MYAPP_UPLOAD_KEY_PASSWORD=replace-locally
