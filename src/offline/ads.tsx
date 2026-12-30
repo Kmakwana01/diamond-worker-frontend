@@ -1,4 +1,5 @@
 import { canRecoverBanner } from "./lifecycle";
+import { numberLocale, readDeviceLocale } from "./locale";
 import React, {
   createContext,
   useContext,
@@ -532,7 +533,7 @@ export function RewardOption() {
         <Txt>
           {t("Ads paused until")}{" "}
           {new Date(adFreeUntil).toLocaleTimeString(
-            p.lang === "en" ? "en-IN" : p.lang + "-IN",
+            numberLocale(readDeviceLocale()),
             { hour: "2-digit", minute: "2-digit" },
           )}
         </Txt>

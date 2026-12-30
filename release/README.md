@@ -1,6 +1,6 @@
 # Release preparation
 
-The current build is version 3.1.8/code 18, package com.kmsoftx.dailywork. Versions 3.1.0/code 10 and 3.0.0/code 9 have separate historical artifacts and evidence.
+The current local candidate is version 3.1.16/code 26; the owner reports 3.1.8/code 18 is live, package com.kmsoftx.dailywork. The 3.1.11/code 21 candidate failed a release runtime startup check and must not be uploaded. Versions 3.1.0/code 10 and 3.0.0/code 9 have separate historical artifacts and evidence.
 
 This folder contains publication copy and release evidence. No production rollout or legal-page publication has been performed by this advertising integration work.
 
@@ -20,3 +20,7 @@ ADS_315_VERIFICATION.md records the higher-frequency placement policy. REVENUE_O
 PHASE1_HIGH_PRIORITY.md records the High-priority save-safety, Android 7 compatibility and clean-source signing/build fixes. BUILDING_ANDROID.md in the frontend root documents the maintained native-source workflow. PHASE2_MEDIUM_PRIORITY.md records the approved Medium implementation and its remaining device acceptance checks. Low tasks and optional features await owner approval.
 
 RELEASE_318_WARNINGS.md records the R8 mapping and compiled Advertising ID checks added for the next build, plus the remaining Play Console action for older active artifacts.
+
+REMAINING_WORK_REVIEW.md records the settlement and dependency follow-up, first-use and layout improvements through 3.1.15, signed candidates, emulator evidence, and blocked/owner-run acceptance items.
+
+WORLDWIDE_LOCALE_316.md records the device-locale defaults, money precision rules, and remaining international device checks.

@@ -38,6 +38,7 @@ import { reconcileReminders, reminders } from "./reminders";
 import { kinds } from "./money";
 import { performOperation } from "./operation";
 import { translate } from "./words";
+import { currencyDigits, currencyScale, numberLocale, readDeviceLocale } from "./locale";
 import { Settings, Setup } from "./settings";
 import { Form } from "./form";
 import { Home } from "./home";
@@ -74,6 +75,7 @@ function Diary() {
   const [busy, working] = useState(false);
   const [refreshNeeded, setRefreshNeeded] = useState(false);
   const [workCompletions, completedWork] = useState(0);
+  const [deviceLocale, setDeviceLocale] = useState(readDeviceLocale);
   const dirty = useRef(false),
     guard = useRef(false),
     lock = useRef(false);
@@ -92,15 +94,15 @@ function Diary() {
   const t = useMemo(() => translate(p.lang), [p.lang]);
   const formatter = useMemo(
     () =>
-      new Intl.NumberFormat(p.lang === "en" ? "en-IN" : p.lang + "-IN", {
+      new Intl.NumberFormat(numberLocale(deviceLocale), {
         style: "currency",
         currency: p.currency,
         minimumFractionDigits: 0,
-        maximumFractionDigits: 2,
+        maximumFractionDigits: currencyDigits(p.currency) ?? 2,
       }),
-    [p.currency, p.lang],
+    [p.currency, deviceLocale],
   );
-  const money = (n: number) => formatter.format(n / 100);
+  const money = (n: number) => formatter.format(n / currencyScale(p.currency));
   async function reload() {
     const [v, e, s] = await Promise.all([prefs(), employers(), templates()]);
     settings(v);
@@ -125,7 +127,10 @@ function Diary() {
       interaction.current.foreground = s === "active";
       setForeground(s === "active");
       if (s === "background" && lock.current) status("locked");
-      if (s === "active") dispatch(nav.actions.refresh());
+      if (s === "active") {
+        setDeviceLocale(readDeviceLocale());
+        dispatch(nav.actions.refresh());
+      }
     });
     return () => sub.remove();
   }, []);

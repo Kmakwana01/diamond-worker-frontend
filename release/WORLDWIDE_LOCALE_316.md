@@ -1,0 +1,13 @@
+# Worldwide locale support in 3.1.16
+
+DailyWork uses the phone's locale on a **new diary** to suggest a supported language and its regional currency. It does not request GPS access. Users confirm or change the currency during setup. The app currently translates its interface into English, Hindi, and Gujarati; other device languages use English. Phone locale controls number and currency presentation, including regional separators. The chosen diary currency is saved separately and does not change when the phone region changes.
+
+Existing diaries retain their saved currency, language, and integer money values. Legacy migration remains INR. A diary with saved entries cannot switch currencies because relabeling or converting recorded earnings would be unsafe. Currency exchange rates and conversion are not part of this release.
+
+New diaries support ISO currency codes in the picker, with currency-specific minor units (for example, JPY 0, INR 2, KWD 3). Opening balances, work, payments, exports, reports, and backup validation use the diary's currency. Payment channels now include card and mobile money. Numeric input accepts the phone's decimal separator.
+
+Verification on 2026-12-30: TypeScript, 107 JavaScript tests, and 4 SQLite tests passed. The signed APK/AAB build passed, including bundle checks for the R8 mapping and compiled `AD_ID` permission. `adb install -r` upgraded emulator-5554 to code 26 without clearing app storage. On that emulator's en-US locale, a fresh setup suggested USD; the searchable picker selected JPY. The owner profile contained zero entries at this check, so preservation of populated old data was not device-verified. An isolated profile test was interrupted when the emulator disconnected on user switch. The emulator recovered, was returned to owner user 0, and the temporary profile was removed. The first owner-profile launch after switching users reached a recoverable “Try again” state; tapping it reopened setup with USD. No full JPY entry/payment flow was completed on device.
+
+Versioned local release files: `D:\Worker_App\DailyWork-3.1.16.apk` (SHA-256 `E11D76A2C648491B8B437BB2BC381B8EB11D4EBB6B3A161469E5029793BFF820`) and `D:\Worker_App\DailyWork-3.1.16.aab` (SHA-256 `F32761114A85DEFFB3CC16A9390C47983B31ABE9BF1A904E141A0DBFEE31B2F1`). This update does not add a network service or transmit device locale data.
+
+Before Play rollout, check the first-run currency on actual devices from target regions, test at least one zero-decimal and one three-decimal diary, and review English fallback usability with speakers of other languages. Store listing text should state that full interface translations are limited to English, Hindi, and Gujarati.

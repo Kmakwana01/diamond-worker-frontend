@@ -1,5 +1,13 @@
 import i18n from "../utils/i18n";
 const strings = `
+Suggested from your phone region. Check before saving work.|તમારા ફોનના વિસ્તાર મુજબ સૂચવ્યું છે. કામ સાચવતા પહેલાં તપાસો.|आपके फ़ोन के क्षेत्र के अनुसार सुझाया गया है। काम सहेजने से पहले जाँच लें।
+Currency cannot change after entries are saved. A new currency does not convert old amounts.|કામની નોંધો સાચવ્યા પછી ચલણ બદલી શકાતું નથી. નવું ચલણ જૂની રકમ બદલતું નથી.|काम की प्रविष्टियाँ सहेजने के बाद मुद्रा नहीं बदल सकती। नई मुद्रा पुरानी रकम नहीं बदलती।
+Currency code|ચલણ કોડ|मुद्रा कोड
+Enter a valid three-letter currency code.|માન્ય ત્રણ અક્ષરનો ચલણ કોડ લખો.|मान्य तीन अक्षरों वाला मुद्रा कोड लिखें।
+Language is suggested from your phone. Other languages use English for now.|ફોન મુજબ ભાષા સૂચવેલી છે. બીજી ભાષાઓમાં હમણાં અંગ્રેજી દેખાશે.|फ़ोन के अनुसार भाषा सुझाई गई है। अन्य भाषाओं में अभी अंग्रेज़ी दिखेगी।
+Change|બદલો|बदलें
+Card|કાર્ડ|कार्ड
+Mobile money|મોબાઇલ મની|मोबाइल मनी
 No reward ad is available right now. Please try again later.|હાલમાં રિવોર્ડ જાહેરાત ઉપલબ્ધ નથી. પછી ફરી પ્રયત્ન કરો.|अभी रिवॉर्ड विज्ञापन उपलब्ध नहीं है। कृपया बाद में प्रयास करें।
 Checking saved reward…|સાચવેલું રિવોર્ડ તપાસી રહ્યા છીએ…|सहेजा गया रिवॉर्ड जाँच रहे हैं…
 Preparing reward ads…|રિવોર્ડ જાહેરાતો તૈયાર થઈ રહી છે…|रिवॉर्ड विज्ञापन तैयार हो रहे हैं…
@@ -110,6 +118,33 @@ Cheque|ચેક|चेक
 Language|ભાષા|भाषा
 Your work, in one place|તમારા કામનો બધો હિસાબ|आपके काम का पूरा हिसाब
 Track earnings and payments offline|ઇન્ટરનેટ વિના કમાણી અને ચુકવણી નોંધો|बिना इंटरनेट कमाई और भुगतान लिखें
+Step|પગલું|कदम
+Choose your language|તમારી ભાષા પસંદ કરો|अपनी भाषा चुनें
+Start in four easy steps. You can change these choices later.|ચાર સરળ પગલાંથી શરૂ કરો. આ પસંદગીઓ પછી બદલી શકશો.|चार आसान कदमों में शुरू करें। ये विकल्प बाद में बदल सकते हैं।
+What work do you do? Choose one.|તમે કયું કામ કરો છો? એક પસંદ કરો.|आप क्या काम करते हैं? एक चुनें।
+No matching work. Clear search to see all work types.|કામ મળ્યું નથી. બધાં કામ જોવા માટે શોધ ખાલી કરો.|काम नहीं मिला। सभी काम देखने के लिए खोज खाली करें।
+Show all work types|બધાં કામ જુઓ|सभी काम देखें
+Choose how your pay is calculated.|તમને કઈ રીતે પૈસા મળે છે તે પસંદ કરો.|आपको पैसे कैसे मिलते हैं, चुनें।
+Paid for each piece you finish.|દરેક તૈયાર કરેલા પીસના પૈસા મળે છે.|हर तैयार पीस के पैसे मिलते हैं।
+Paid for each day you work.|કામ કરેલા દરેક દિવસના પૈસા મળે છે.|काम के हर दिन के पैसे मिलते हैं।
+Paid for each hour you work.|કામ કરેલા દરેક કલાકના પૈસા મળે છે.|काम के हर घंटे के पैसे मिलते हैं।
+Paid for each job you finish.|દરેક પૂરું કરેલા કામના પૈસા મળે છે.|हर पूरे किए काम के पैसे मिलते हैं।
+Paid for each unit you make.|બનાવેલા દરેક યુનિટના પૈસા મળે છે.|बनाई गई हर यूनिट के पैसे मिलते हैं।
+Paid a monthly salary.|દર મહિને પગાર મળે છે.|हर महीने वेतन मिलता है।
+Paid one amount for the work.|કામ માટે નક્કી કરેલા પૈસા મળે છે.|काम के लिए तय पैसे मिलते हैं।
+Your usual rate (optional)|તમારો સામાન્ય ભાવ (જરૂરી નથી)|आपकी सामान्य दर (ज़रूरी नहीं)
+You can change the rate when you add work. Leave this empty if you do not know it yet.|કામ ઉમેરતી વખતે ભાવ બદલી શકશો. અત્યારે ખબર ન હોય તો ખાલી રાખો.|काम जोड़ते समय दर बदल सकते हैं। अभी पता न हो तो खाली छोड़ें।
+Enter a valid rate or leave it empty.|સાચો ભાવ લખો અથવા ખાલી રાખો.|सही दर लिखें या खाली छोड़ें।
+These details are optional. You can add them later.|આ વિગતો જરૂરી નથી. પછી ઉમેરી શકશો.|ये जानकारी ज़रूरी नहीं है। बाद में जोड़ सकते हैं।
+Your name (optional)|તમારું નામ (જરૂરી નથી)|आपका नाम (ज़रूरी नहीं)
+Who gives you work? (optional)|કામ કોણ આપે છે? (જરૂરી નથી)|काम कौन देता है? (ज़रूरी नहीं)
+Past balance (optional)|જૂની બાકી રકમ (જરૂરી નથી)|पुराना बकाया (ज़रूरी नहीं)
+Enter a past balance only if you already have money to receive or an advance to repay.|જૂના પૈસા લેવાના હોય અથવા એડવાન્સ પાછો આપવાનો હોય તો જ રકમ લખો.|पुराने पैसे लेने हों या एडवांस लौटाना हो, तभी रकम लिखें।
+This past balance is|આ જૂની રકમ છે|यह पुरानी रकम है
+Your work is saved on this phone. You do not need an account or internet.|તમારા કામનો હિસાબ આ ફોનમાં સાચવાય છે. ખાતું કે ઇન્ટરનેટ જરૂરી નથી.|आपके काम का हिसाब इस फ़ोन में सहेजा जाता है। खाता या इंटरनेट ज़रूरी नहीं।
+No work recorded this month.|આ મહિને કામની નોંધ નથી.|इस महीने काम की कोई एंट्री नहीं है।
+Record your first work|તમારું પહેલું કામ નોંધો|अपना पहला काम दर्ज करें
+Add work to start tracking your earnings.|કમાણીનો હિસાબ શરૂ કરવા કામ ઉમેરો.|कमाई का हिसाब शुरू करने के लिए काम जोड़ें।
 Continue|આગળ|आगे
 Occupation|વ્યવસાય|पेशा
 How do you earn?|કમાણી કેવી રીતે કરો છો?|आप कैसे कमाते हैं?

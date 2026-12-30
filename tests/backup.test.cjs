@@ -110,6 +110,16 @@ test("legacy entries preserve amounts and stable IDs", () => {
   assert.equal(validate(snapshot).entries[0].value, 12050);
   assert.equal(entries[0].id, "legacy-Work-a");
 });
+test("three-decimal currency backups retain their recorded minor units", () => {
+  const entry = {
+    ...entries[0],
+    data: JSON.stringify({ method: "Fixed", rate: "12.345", currency: "KWD" }),
+    value: 12345,
+  };
+  const exportData = { ...snapshot, settings: { ...settings, currency: "KWD" }, entries: [entry] };
+  assert.equal(validate(exportData).entries[0].value, 12345);
+  assert.throws(() => validate({ ...exportData, entries: [{ ...entry, value: 1234 }] }));
+});
 test("reject mismatched totals, missing employers, duplicate IDs and future formats", () => {
   for (const patch of [
     { entries: [{ ...entries[0], value: 9 }] },

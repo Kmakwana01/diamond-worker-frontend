@@ -43,7 +43,7 @@ export async function report(ctx: State, f: Filter, mode: string) {
         e.kind === "Work" ? t(d.unit || "") : "",
         e.kind === "Work" ? d.rate : "",
         t(e.kind === "Work" ? d.method : d.channel || ""),
-        fromCash(e.value),
+        fromCash(e.value, p.currency),
         d.note || "",
       ]);
     }

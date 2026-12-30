@@ -8,6 +8,15 @@ let rows = new Map(),
   failInsert = false;
 const db = {
   execAsync: async () => {},
+  getAllAsync: async (sql, employer) =>
+    sql.startsWith("SELECT id,data FROM entries WHERE employer=")
+      ? [...rows.values()].filter(
+          (row) =>
+            row.employer === employer &&
+            row.kind === "Payment" &&
+            JSON.parse(row.data).type === "Settlement",
+        )
+      : [],
   getFirstAsync: async (sql, id) =>
     sql.includes("user_version")
       ? { user_version: 1 }
@@ -141,4 +150,64 @@ test("report counts respect selected type while Home can explicitly request Work
   } finally {
     db.getFirstAsync = originalRead;
   }
+});
+
+test("an old month label and a report range cannot create duplicate settlement payments", async () => {
+  reset();
+  const old = make("Payment", "personal", "2026-12-31", "", {
+    amount: "10",
+    type: "Settlement",
+    channel: "Cash",
+    period: "2026-12",
+  });
+  await save([old]);
+  const equivalent = make("Payment", "personal", "2026-12-31", "", {
+    amount: "20",
+    type: "Settlement",
+    channel: "Cash",
+    period: "2026-12-01 – 2026-12-31",
+    periodStart: "2026-12-01",
+    periodEnd: "2026-12-31",
+  });
+  await assert.rejects(save([equivalent]), /Duplicate/);
+  assert.equal(rows.size, 1);
+  assert.equal(rows.get(old.id).value, 1000);
+  const different = make("Payment", "personal", "2026-12-15", "", {
+    amount: "5",
+    type: "Settlement",
+    channel: "Cash",
+    period: "2026-12-01 – 2026-12-15",
+    periodStart: "2026-12-01",
+    periodEnd: "2026-12-15",
+  });
+  await save([different]);
+  assert.equal(rows.size, 2);
+});
+
+test("an older unknown settlement label remains editable without rewriting its identity", async () => {
+  reset();
+  const old = make("Payment", "personal", "2026-02-28", "", {
+    amount: "10",
+    type: "Settlement",
+    channel: "Cash",
+    period: "February",
+  });
+  rows.set(old.id, old); // existing data written by a historical release
+  const edit = make(
+    "Payment",
+    "personal",
+    "2026-02-28",
+    "",
+    {
+      amount: "12",
+      type: "Settlement",
+      channel: "Cash",
+      period: "February",
+    },
+    old,
+  );
+  await save([edit], old);
+  assert.equal(rows.size, 1);
+  assert.equal(rows.get(old.id).value, 1200);
+  assert.equal(JSON.parse(rows.get(old.id).data).period, "February");
 });

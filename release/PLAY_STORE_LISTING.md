@@ -48,22 +48,22 @@ Optionally complete a rewarded ad in Profile to pause banner and full-screen ads
 
 For support, email kmakwana8232@gmail.com.
 
-## What's new
+## What's new for next update
 
 <en-US>
-Updated ad timing at completed work and app returns.
-New center Add Work button in the bottom navigation.
-Added frequency-limited app-open ads with a short startup loading window.
-The optional ad-free hour also pauses app-open ads.
-Improved ad preloading, recovery and rewarded-ad availability.
-Find the optional ad-free hour near the top of Profile.
-Your saved work, payments and offline diary remain available.
+Clearer four-step setup with simpler work and pay choices, plus a helpful empty Home screen.
+Improved month selection, theme colors, version information, and accessibility labels.
+Your offline work and payment records remain available.
 </en-US>
+
+## Live listing correction needed now
+
+The public Google Play listing fetched for this app still describes encrypted local data, email/Google login and cloud sync. Those statements do not match the active offline app. Replace its short and full descriptions with the text above, then review the public Data safety card and support email in Play Console. The public web result may lag a Console change, so verify the currently saved listing before editing. Do not claim the local database is encrypted; only optional exported backups can be password encrypted. This correction is an owner-controlled Console edit, separate from a binary release.
 
 ## Suggested store configuration
 
 - Keep the existing package com.kmsoftx.dailywork.
-- Proposed advertising update: version 3.1.5, code 15. Confirm the actual production version in Play Console before uploading.
+- Current local candidate is version 3.1.15/code 25; confirm the currently published version in Play Console before the next binary upload.
 - Keep the existing category unless a change is needed. Productivity is a suitable candidate.
 - Support email kmakwana8232@gmail.com.
 - Current in-app privacy address https://sites.google.com/view/dailywork-privacy-policy/home.

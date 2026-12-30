@@ -42,7 +42,12 @@ update("app/src/main/java/com/kmsoftx/dailywork/MainApplication.kt", (s) =>
   s.replace(".expo/.virtual-metro-entry", "index"),
 );
 update("app/proguard-rules.pro", (s) => {
-  const rule =
-    "-keep class com.google.android.gms.internal.consent_sdk.** { *; }";
-  return s.includes(rule) ? s : s + "\n" + rule + "\n";
+  const rules = [
+    "-keep class com.google.android.gms.internal.consent_sdk.** { *; }",
+    "-keep @interface expo.modules.kotlin.records.** { *; }",
+  ];
+  return rules.reduce(
+    (text, rule) => (text.includes(rule) ? text : text + "\n" + rule + "\n"),
+    s,
+  );
 });

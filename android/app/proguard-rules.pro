@@ -14,3 +14,8 @@
 # Add any project specific keep options here:
 
 -keep class com.google.android.gms.internal.consent_sdk.** { *; }
+
+# Expo Modules converts Record options using these runtime annotations.
+# Full R8 optimization can otherwise remove the annotation value and break
+# SecureStore reads on startup in release builds.
+-keep @interface expo.modules.kotlin.records.** { *; }

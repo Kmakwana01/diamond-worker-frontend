@@ -8,8 +8,16 @@ import { AdPrivacyChoices } from "./ads";
 import { ImageBackground } from "react-native";
 import MaterialIcon from "react-native-vector-icons/MaterialCommunityIcons";
 import { PIN, device } from "./privacy";
-import React, { useState, useEffect } from "react";
-import { Alert, Linking, Share, ScrollView, View } from "react-native";
+import React, { useState, useEffect, useRef } from "react";
+import {
+  Alert,
+  Keyboard,
+  Linking,
+  Share,
+  ScrollView,
+  View,
+  useWindowDimensions,
+} from "react-native";
 import Icon from "react-native-vector-icons/Feather";
 import * as Local from "expo-local-authentication";
 import * as Secure from "expo-secure-store";
@@ -51,6 +59,7 @@ import {
   finishRecoveryCleanup,
 } from "./backup";
 import { languages } from "./words";
+import { currencyDigits } from "./locale";
 import { occupation, weekdays } from "./form";
 import {
   Btn,
@@ -68,10 +77,77 @@ import {
 export async function authenticate(label: string) {
   return device(label);
 }
+const commonCurrencies = [
+  "USD", "EUR", "GBP", "INR", "CAD", "AUD", "NZD", "JPY", "CNY",
+  "KRW", "SGD", "HKD", "AED", "SAR", "QAR", "KWD", "BHD", "OMR",
+  "ZAR", "NGN", "KES", "EGP", "GHS", "BRL", "MXN", "ARS", "CLP",
+  "COP", "CHF", "SEK", "NOK", "DKK", "PLN", "TRY", "IDR", "MYR",
+  "THB", "PHP", "VND", "BDT", "PKR", "LKR", "NPR",
+];
+function CurrencyChoice({
+  value,
+  set,
+  locked = false,
+}: {
+  value: string;
+  set: (currency: string) => void;
+  locked?: boolean;
+}) {
+  const { t, c } = useApp();
+  const [editing, show] = useState(false);
+  const [query, search] = useState("");
+  const code = query.trim().toUpperCase();
+  const options = [...new Set([value, ...commonCurrencies, code])]
+    .filter((currency) => currencyDigits(currency) !== null)
+    .filter((currency) => !code || currency.includes(code))
+    .slice(0, 18);
+  return (
+    <Card>
+      <Row>
+        <Fill>
+          <Txt bold>{t("Currency")} · {value}</Txt>
+          <Txt color={c.dim} size={13}>
+            {t("Suggested from your phone region. Check before saving work.")}
+          </Txt>
+        </Fill>
+        {!locked && <Btn label="Change" on={() => show(!editing)} />}
+      </Row>
+      {locked && (
+        <Txt color={c.dim} size={13}>
+          {t("Currency cannot change after entries are saved. A new currency does not convert old amounts.")}
+        </Txt>
+      )}
+      {editing && !locked && (
+        <>
+          <Input label="Currency code" value={query} set={search} />
+          <Options grid items={options} value={value} set={(currency) => {
+            set(currency);
+            show(false);
+            search("");
+          }} />
+          {code.length === 3 && currencyDigits(code) === null && (
+            <Txt color={c.red} size={13}>{t("Enter a valid three-letter currency code.")}</Txt>
+          )}
+        </>
+      )}
+    </Card>
+  );
+}
 export function Setup({ first = false }: { first?: boolean }) {
   const { p, t, c, run, update, dirty } = useApp();
+  const { width, fontScale } = useWindowDimensions();
+  const scroll = useRef<ScrollView>(null);
   const [s, step] = useState(first ? 0 : 3);
+  const [jobChosen, chooseJob] = useState(false);
   const [q, search] = useState("");
+  const [hasEntries, setHasEntries] = useState(!first);
+  useEffect(() => {
+    if (first) return;
+    database()
+      .then((db) => db.getFirstAsync("SELECT 1 FROM entries LIMIT 1"))
+      .then((row) => setHasEntries(!!row))
+      .catch(() => {});
+  }, [first]);
   const [f, set] = useState<Fields>({
     ...p,
     company: "",
@@ -81,6 +157,11 @@ export function Setup({ first = false }: { first?: boolean }) {
   const change = (v: Fields) => {
     dirty.current = true;
     set({ ...f, ...v });
+  };
+  const moveStep = (next: number) => {
+    Keyboard.dismiss();
+    step(next);
+    requestAnimationFrame(() => scroll.current?.scrollTo({ y: 0, animated: false }));
   };
   const field = (key: string, label: string, numeric = false) => (
     <Input
@@ -93,7 +174,7 @@ export function Setup({ first = false }: { first?: boolean }) {
   const languagesUI = (
     <Options
       grid
-      label="Language"
+      label={first ? "Choose your language" : "Language"}
       items={Object.keys(languages)}
       labels={Object.values(languages)}
       value={p.lang}
@@ -106,7 +187,8 @@ export function Setup({ first = false }: { first?: boolean }) {
   const submit = () =>
     run(async () => {
       const { company, opening, sign, ...settings } = f;
-      if (f.goal) asCash(f.goal);
+      if (currencyDigits(f.currency) === null) throw Error("Currency");
+      if (f.goal) asCash(f.goal, f.currency);
       if (f.rate && !/^\d{1,11}(\.\d{1,6})?$/.test(f.rate))
         throw Error("Check values");
       if (f.job === "Custom" && !f.custom?.trim()) throw Error("Check values");
@@ -116,7 +198,7 @@ export function Setup({ first = false }: { first?: boolean }) {
         await saveEmployer(
           { id, name: company.trim(), details: "", archived: 0 },
           opening
-            ? make("Opening", id, dayKey(), "", { amount: opening, sign })
+            ? make("Opening", id, dayKey(), "", { amount: opening, sign, currency: f.currency })
             : undefined,
           { ...base, employer: id },
         );
@@ -132,11 +214,10 @@ export function Setup({ first = false }: { first?: boolean }) {
       }
     });
   const currency = (
-    <Options
-      label="Currency"
-      items={["INR", "USD", "GBP", "EUR"]}
+    <CurrencyChoice
       value={f.currency}
       set={(currency) => change({ currency })}
+      locked={!first && hasEntries}
     />
   );
   if (!first)
@@ -195,20 +276,38 @@ export function Setup({ first = false }: { first?: boolean }) {
     "grid",
     "plus",
   ];
+  const matchingJobs = jobs.filter((job) =>
+    t(job).toLowerCase().includes(q.trim().toLowerCase()),
+  );
+  const compact = width < 390 || fontScale > 1.2;
+  const rateValid = !f.rate || /^\d{1,11}(\.\d{1,6})?$/.test(f.rate);
+  const methodHelp: Record<string, string> = {
+    Piece: "Paid for each piece you finish.",
+    Day: "Paid for each day you work.",
+    Hour: "Paid for each hour you work.",
+    Job: "Paid for each job you finish.",
+    Unit: "Paid for each unit you make.",
+    Salary: "Paid a monthly salary.",
+    Fixed: "Paid one amount for the work.",
+  };
+  const setupSurface =
+    c.ink === "#FFFFFF" ? "rgba(15,23,36,0.94)" : "rgba(244,242,255,0.97)";
   return (
     <ImageBackground
       style={{ flex: 1 }}
       source={require("../../assets/images/auth-bg.png")}
     >
       <ScrollView
-        style={{
-          backgroundColor:
-            c.ink === "#FFFFFF"
-              ? "rgba(15,23,36,0.87)"
-              : "rgba(244,242,255,0.93)",
-        }}
+        ref={scroll}
+        keyboardDismissMode="on-drag"
+        style={{ flex: 1, backgroundColor: setupSurface }}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ padding: 22, gap: 20, flexGrow: 1 }}
+        contentContainerStyle={{
+          padding: compact ? 16 : 22,
+          paddingBottom: 30,
+          gap: 18,
+          flexGrow: 1,
+        }}
       >
         <Row>
           <MaterialIcon name="diamond-stone" size={28} color={c.blue} />
@@ -217,7 +316,7 @@ export function Setup({ first = false }: { first?: boolean }) {
               Daily Work
             </Txt>
           </Fill>
-          <Txt color={c.dim}>{s + 1} / 4</Txt>
+          <Txt color={c.dim}>{t("Step")} {s + 1} / 4</Txt>
         </Row>
         <Row>
           {[0, 1, 2, 3].map((i) => (
@@ -237,7 +336,8 @@ export function Setup({ first = false }: { first?: boolean }) {
             <View
               style={{
                 alignItems: "center",
-                paddingVertical: 44,
+                paddingVertical: compact ? 24 : 40,
+                paddingHorizontal: 16,
                 gap: 16,
                 backgroundColor: c.soft,
                 borderRadius: 16,
@@ -245,90 +345,128 @@ export function Setup({ first = false }: { first?: boolean }) {
                 borderColor: c.line,
               }}
             >
-              <MaterialIcon name="briefcase-check" color={c.blue} size={70} />
-              <Txt size={25} center bold>
+              <MaterialIcon name="briefcase-check" color={c.blue} size={compact ? 50 : 64} />
+              <Txt size={compact ? 21 : 24} center bold>
                 {t("Your work, in one place")}
               </Txt>
               <Txt center color={c.dim}>
                 {t("Track earnings and payments offline")}
               </Txt>
             </View>
+            <Txt center color={c.dim}>
+              {t("Start in four easy steps. You can change these choices later.")}
+            </Txt>
             {languagesUI}
+            <Txt center color={c.dim} size={13}>
+              {t("Language is suggested from your phone. Other languages use English for now.")}
+            </Txt>
+            {currency}
           </>
         )}
         {s === 1 && (
           <>
             <Head label="Occupation" />
+            <Txt color={c.dim}>{t("What work do you do? Choose one.")}</Txt>
             <Input label="Search" value={q} set={search} />
             <Row wrap>
-              {jobs.map((job, i) =>
-                t(job).toLowerCase().includes(q.toLowerCase()) ? (
-                  <View key={job} style={{ width: "48%" }}>
+              {matchingJobs.map((job) => {
+                const i = jobs.indexOf(job);
+                return (
+                  <View key={job} style={{ width: compact ? "100%" : "48%" }}>
                     <Btn
                       icon={icons[i]}
-                      active={f.job === job}
+                      active={jobChosen && f.job === job}
                       label={job}
-                      on={() => change({ job, method: suggested(job) })}
+                      on={() => {
+                        chooseJob(true);
+                        change({ job, method: suggested(job), rate: "" });
+                      }}
                     />
                   </View>
-                ) : null,
-              )}
+                );
+              })}
             </Row>
+            {matchingJobs.length === 0 && (
+              <Card>
+                <Txt color={c.dim}>
+                  {t("No matching work. Clear search to see all work types.")}
+                </Txt>
+                <Btn label="Show all work types" on={() => search("")} />
+              </Card>
+            )}
             {f.job === "Custom" && field("custom", "Occupation")}
           </>
         )}
         {s === 2 && (
           <>
             <Head label="How do you earn?" />
+            <Txt color={c.dim}>{t("Choose how your pay is calculated.")}</Txt>
             <Options
               grid
               items={methods}
               value={f.method}
-              set={(method) => change({ method })}
+              set={(method) => change({ method, rate: "" })}
             />
-            {field("rate", "Rate", true)}
             <Card>
-              <Line
-                label={f.method}
-                value={
-                  ["Salary", "Fixed"].includes(f.method)
-                    ? f.rate || "500"
-                    : "2 × " +
-                      (f.rate || "50") +
-                      " = " +
-                      Number(f.rate || 50) * 2
-                }
-              />
+              <Txt>{t(methodHelp[f.method] || "Paid one amount for the work.")}</Txt>
             </Card>
+            {field("rate", "Your usual rate (optional)", true)}
+            <Txt color={rateValid ? c.dim : c.red}>
+              {t(rateValid
+                ? "You can change the rate when you add work. Leave this empty if you do not know it yet."
+                : "Enter a valid rate or leave it empty.")}
+            </Txt>
           </>
         )}
         {s === 3 && (
           <>
             <Head label="Details" />
-            {field("name", "Name")}
-            {field("company", "Employer")}
-            {field("opening", "Opening", true)}
-            <Options
-              items={["Outstanding", "Advance"]}
-              value={f.sign}
-              set={(sign) => change({ sign })}
-            />
-            {currency}
+            <Txt color={c.dim}>
+              {t("These details are optional. You can add them later.")}
+            </Txt>
+            {field("name", "Your name (optional)")}
+            {field("company", "Who gives you work? (optional)")}
+            {field("opening", "Past balance (optional)", true)}
+            <Txt color={c.dim}>
+              {t("Enter a past balance only if you already have money to receive or an advance to repay.")}
+            </Txt>
+            {!!f.opening && (
+              <Options
+                grid
+                label="This past balance is"
+                items={["Outstanding", "Advance"]}
+                value={f.sign}
+                set={(sign) => change({ sign })}
+              />
+            )}
+            <Txt color={c.dim}>
+              {t("Your work is saved on this phone. You do not need an account or internet.")}
+            </Txt>
           </>
         )}
-        <View style={{ flex: 1 }} />
+      </ScrollView>
+      <View
+        style={{
+          paddingHorizontal: compact ? 16 : 22,
+          paddingTop: 12,
+          paddingBottom: 16,
+          backgroundColor: setupSurface,
+          borderTopWidth: 1,
+          borderColor: c.line,
+        }}
+      >
         <Row>
-          {s > 0 && <Btn label="Back" on={() => step(s - 1)} />}
+          {s > 0 && <Btn label="Back" on={() => moveStep(s - 1)} />}
           <Fill>
             <Btn
               primary
               label={s === 3 ? "Get started" : "Continue"}
-              disabled={s === 1 && f.job === "Custom" && !f.custom?.trim()}
-              on={s === 3 ? submit : () => step(s + 1)}
+              disabled={(s === 1 && (!jobChosen || (f.job === "Custom" && !f.custom?.trim()))) || (s === 2 && !rateValid)}
+              on={s === 3 ? submit : () => moveStep(s + 1)}
             />
           </Fill>
         </Row>
-      </ScrollView>
+      </View>
     </ImageBackground>
   );
 }
@@ -630,7 +768,7 @@ export function Settings({ page }: { page: string }) {
   if (page === "Help")
     return (
       <>
-        <Head label="Daily Work 3.1.6" />
+        <Head label="Daily Work 3.1.16" />
         <Txt>
           {t(
             "Add work to earn. Record only money received as payments. Back up before uninstalling.",

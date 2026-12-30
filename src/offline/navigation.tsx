@@ -94,7 +94,7 @@ export function BottomNavigation({
       </View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={t("Add work")}
+        accessibilityLabel={t("Add")}
         accessibilityState={{ disabled: busy }}
         disabled={busy}
         onPress={() => go("Add")}

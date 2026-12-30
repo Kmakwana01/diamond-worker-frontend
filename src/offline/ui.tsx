@@ -1,4 +1,5 @@
 import i18n from "../utils/i18n";
+import { normalizeDecimalInput, readDeviceLocale } from "./locale";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import MaterialIcon from "react-native-vector-icons/MaterialCommunityIcons";
 import {
@@ -261,6 +262,7 @@ export function Input({
   secret?: boolean;
 }) {
   const { c, t } = useApp();
+  const [decimalSeparator] = useState(() => readDeviceLocale().decimalSeparator);
   return (
     <View style={{ gap: 6 }}>
       <Txt size={13} color={c.dim} bold>
@@ -283,7 +285,13 @@ export function Input({
         }}
         value={value || ""}
         maxLength={numeric ? 18 : 300}
-        onChangeText={set}
+        onChangeText={(text) =>
+          set(
+            numeric
+              ? normalizeDecimalInput(text, decimalSeparator)
+              : text,
+          )
+        }
       />
     </View>
   );

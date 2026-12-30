@@ -7,7 +7,7 @@ This worksheet describes the proposed 3.1.0 advertising update. Verify the final
 - App.tsx starts src/offline/root.
 - Active offline sources have no diary API. They now include Google Mobile Ads and UMP through react-native-google-mobile-ads 15.8.3 (SDK defaults Mobile Ads 24.6.0 and UMP 3.2.0; verify final resolved versions).
 - No diary fields, employer names, balances, PINs or backup contents are passed as advertising parameters. No mediation adapters or standalone Firebase Analytics SDK were added.
-- The app now uses banner, interstitial and optional rewarded formats. Local preferences retain full-screen frequency caps and the one-hour rewarded ad-free expiry. They are not diary financial records, are not included in diary backups, and are not passed to Google as custom targeting or user identifiers.
+- The app now uses banner, interstitial, app-open and optional rewarded formats. Local preferences retain full-screen frequency caps and the one-hour rewarded ad-free expiry. They are not diary financial records, are not included in diary backups, and are not passed to Google as custom targeting or user identifiers.
 - Diary information is processed in local SQLite.
 - File export, Android sharing, email, and external links are user initiated.
 - Device authentication returns a result rather than biometric templates.

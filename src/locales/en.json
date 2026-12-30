@@ -313,10 +313,10 @@
   },
   "profile": {
     "profile": "Profile",
-    "manageAccount": "Manage your account",
+    "manageAccount": "Manage your details",
     "user": "User",
     "noEmail": "No email",
-    "accountSettings": "Account Settings",
+    "accountSettings": "Your settings",
     "editProfile": "Edit Profile",
     "updateInfo": "Update your information",
     "language": "Language",

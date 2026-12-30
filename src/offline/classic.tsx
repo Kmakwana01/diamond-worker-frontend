@@ -1,5 +1,12 @@
 import React, { useState } from "react";
-import { View, Pressable, Text, ScrollView, Modal, useWindowDimensions } from "react-native";
+import {
+  View,
+  Pressable,
+  Text,
+  ScrollView,
+  Modal,
+  useWindowDimensions,
+} from "react-native";
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
@@ -139,7 +146,7 @@ export function Action({
   );
 }
 export function Wallet({ amount }: { amount: number }) {
-  const { money, c, p } = useApp(),
+  const { money, c, p, t: word } = useApp(),
     { t } = useTranslation();
   return (
     <LinearGradient
@@ -154,10 +161,10 @@ export function Wallet({ amount }: { amount: number }) {
       <Row>
         <Fill>
           <Txt color={c.dim} size={13}>
-            {t("work.overallRemaining")}
+            {amount < 0 ? word("Advance") : t("work.overallRemaining")}
           </Txt>
           <Txt bold size={27}>
-            {p.hidden === "1" ? "••••" : money(amount)}
+            {p.hidden === "1" ? "••••" : money(Math.abs(amount))}
           </Txt>
           <Txt color={c.dim} size={11}>
             {t("work.basedOnAllWork")}
@@ -270,7 +277,7 @@ export function WorkTable({
     label = useDateLabel();
   const { width, fontScale } = useWindowDimensions();
   const scale = Math.max(fontScale, (width - 34) / 356);
-  const widths = [60, 62, 44, 61, 59, 70].map(w => w * scale);
+  const widths = [60, 62, 44, 61, 59, 70].map((w) => w * scale);
   const cell = (v: string, i: number, color = c.ink) => (
     <View key={i} style={{ width: widths[i], paddingHorizontal: 4 }}>
       <Txt bold size={11} center color={color}>
@@ -400,7 +407,7 @@ export function Metrics({
   earned: number;
   remaining: number;
 }) {
-  const { c, money } = useApp(),
+  const { c, money, t: word } = useApp(),
     { t } = useTranslation();
   const days = differenceInCalendarDays(parseISO(to), parseISO(from)) + 1;
   const cards = [
@@ -408,7 +415,7 @@ export function Metrics({
       "calendar-today",
       t("reports.statistics.dailyAvg"),
       money(Math.round(earned / days)),
-      (entries / days).toFixed(2) + " " + t("reports.statistics.entries"),
+      "",
     ],
     [
       "briefcase",
@@ -454,9 +461,7 @@ export function Metrics({
             <Txt bold center size={15}>
               {value}
             </Txt>
-            <Txt center size={12}>
-              {sub}
-            </Txt>
+            {!!sub && <Txt center size={12}>{sub}</Txt>}
             <Txt color={c.dim} center size={11}>
               {name}
             </Txt>
@@ -485,15 +490,17 @@ export function Metrics({
                 size={22}
               />
               <Txt size={12} color={c.dim}>
-                {t(
-                  i
-                    ? "reports.financial.availableBalance"
-                    : "reports.financial.totalEarnings",
-                )}
+                {i && n < 0
+                  ? word("Advance")
+                  : t(
+                      i
+                        ? "reports.financial.availableBalance"
+                        : "reports.financial.totalEarnings",
+                    )}
               </Txt>
             </Row>
             <Txt bold size={19}>
-              {money(n)}
+              {money(i ? Math.abs(n) : n)}
             </Txt>
           </LinearGradient>
         ))}
@@ -615,7 +622,7 @@ export function Profile({ toggleLock }: { toggleLock: () => void }) {
           "Help",
           "help-circle-outline",
           tr("profile.helpCenter"),
-          "Daily Work 3.1.2",
+          "Daily Work " + require("../../app.json").expo.version,
         ],
       ])}
     </>

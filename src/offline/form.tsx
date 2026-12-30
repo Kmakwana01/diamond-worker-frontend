@@ -23,6 +23,7 @@ import {
   duration,
 } from "./money";
 import { make, save, remove, saveEmployer, totals, Entry } from "./ledger";
+import { settlementBounds } from "./settlement";
 import {
   useApp,
   Panel,
@@ -98,7 +99,7 @@ export function Form({ page, row, id, date, copy, amount, period }: Panel) {
     channel: "Cash",
     sign: "Outstanding",
     category: "Transport",
-    amount: amount ? fromCash(amount) : "",
+    amount: amount ? fromCash(amount, p.currency) : "",
     period: period || "",
     ...(page !== "Work" ? { title: "" } : {}),
     ...(company && page === "Employer"
@@ -206,9 +207,18 @@ export function Form({ page, row, id, date, copy, amount, period }: Panel) {
         delete v[key];
     }
     if (attendance && !paidDay) v.wage = "";
-    if (page === "Payment" && f.type !== "Settlement") v.period = "";
-    if (page === "Payment" && f.type === "Settlement" && !v.period)
-      v.period = f.date.slice(0, 7);
+    if (page === "Payment" && f.type !== "Settlement") {
+      v.period = "";
+      delete v.periodStart;
+      delete v.periodEnd;
+    }
+    if (page === "Payment" && f.type === "Settlement") {
+      if (!v.period) v.period = f.date.slice(0, 7);
+      const bounds = settlementBounds(v);
+      if (!bounds && !(old && JSON.parse(old.data).period === v.period))
+        throw Error("Check values");
+      if (bounds) Object.assign(v, bounds);
+    }
     return v;
   }
   let value: number | undefined;
@@ -232,6 +242,7 @@ export function Form({ page, row, id, date, copy, amount, period }: Panel) {
               ? make("Opening", employer, f.date, "", {
                   amount: f.amount,
                   sign: f.sign,
+                  currency: p.currency,
                 })
               : undefined,
             { ...p, employer },

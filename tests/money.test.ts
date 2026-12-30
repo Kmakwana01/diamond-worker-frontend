@@ -6,7 +6,10 @@ import {
   summary,
   zero,
   Fields,
+  asCash,
+  fromCash,
 } from "../src/offline/money";
+import { currencyDigits, firstRunLocale, normalizeDecimalInput } from "../src/offline/locale";
 const date = "2024-02-29";
 const work = (f: Fields) => calculate("Work", date, f);
 const samples: [Fields, number][] = [
@@ -87,4 +90,24 @@ test("invalid dates, precision, negatives and broken shifts", () => {
   for (const rate of ["-1", "Infinity", "NaN", "0.0000001", "", "1e9"])
     assert.throws(() => work({ method: "Fixed", rate }));
   assert.throws(() => work({ method: "Piece", qty: ".5", rate: "50" }));
+});
+test("new diaries suggest phone currency and supported language", () => {
+  assert.deepEqual(firstRunLocale({ languageTag: "gu-IN", currencyCode: "INR" }), { lang: "gu", currency: "INR" });
+  assert.deepEqual(firstRunLocale({ languageTag: "fr-CA", currencyCode: "CAD" }), { lang: "en", currency: "CAD" });
+  assert.deepEqual(firstRunLocale({ languageTag: "ja-JP", currencyCode: "JPY" }), { lang: "en", currency: "JPY" });
+  assert.deepEqual(firstRunLocale({ languageTag: "en-US" }), { lang: "en", currency: "USD" });
+  assert.equal(normalizeDecimalInput("12,50", ","), "12.50");
+});
+test("currency minor units follow ISO precision without converting values", () => {
+  assert.equal(currencyDigits("INR"), 2);
+  assert.equal(currencyDigits("JPY"), 0);
+  assert.equal(currencyDigits("KWD"), 3);
+  assert.equal(currencyDigits("AAA"), null);
+  assert.equal(asCash("12.34", "INR"), 1234);
+  assert.equal(asCash("12", "JPY"), 12);
+  assert.equal(asCash("12.345", "KWD"), 12345);
+  assert.equal(fromCash(12345, "KWD"), "12.345");
+  assert.throws(() => asCash("12.3", "JPY"));
+  assert.equal(work({ method: "Fixed", rate: "1.2345", currency: "KWD" }), 1235);
+  assert.equal(calculate("Opening", date, { amount: "50.125", currency: "KWD", sign: "Outstanding" }), 50125);
 });

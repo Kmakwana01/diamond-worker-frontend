@@ -2,7 +2,7 @@
   "expo": {
     "name": "Daily Work",
     "slug": "diamond-work",
-    "version": "3.1.8",
+    "version": "3.1.16",
     "description": "Offline work diary, earnings, attendance and salary statements",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -36,7 +36,8 @@
           "androidAppId": "ca-app-pub-3399958321382235~3051662879",
           "delayAppMeasurementInit": true
         }
-      ]
+      ],
+      "expo-localization"
     ],
     "splash": {
       "image": "./assets/splash-icon.png",
@@ -45,13 +46,16 @@
     },
     "android": {
       "package": "com.kmsoftx.dailywork",
-      "versionCode": 18,
+      "versionCode": 26,
       "compileSdkVersion": 36,
       "targetSdkVersion": 36,
       "minSdkVersion": 24,
       "applicationName": "Daily Work",
       "description": "Offline work diary, earnings, attendance and salary statements",
-      "playStoreCategories": ["BUSINESS", "PRODUCTIVITY"],
+      "playStoreCategories": [
+        "BUSINESS",
+        "PRODUCTIVITY"
+      ],
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#FFFFFF"

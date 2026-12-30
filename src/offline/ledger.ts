@@ -1,5 +1,7 @@
 import * as SQLite from "expo-sqlite";
+import { settlementBounds } from "./settlement";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { firstRunLocale, readDeviceLocale } from "./locale";
 import { randomUUID } from "expo-crypto";
 import {
   calculate,
@@ -114,14 +116,21 @@ async function open() {
     try {
       name = JSON.parse(user || "{}")?.name || "";
     } catch {}
+    const legacy = !!(user || category);
+    const localDefaults = legacy ? undefined : firstRunLocale(readDeviceLocale());
     const prefs = {
       ...initial,
+      ...localDefaults,
       job,
       method: suggested(job),
-      lang: ["en", "gu", "hi"].includes(lang || "") ? lang! : "en",
+      lang: ["en", "gu", "hi"].includes(lang || "")
+        ? lang!
+        : legacy
+          ? "en"
+          : localDefaults!.lang,
       name: typeof name === "string" ? name : "",
-      legacy: user || category ? "1" : "",
-      ready: user || category ? "1" : "",
+      legacy: legacy ? "1" : "",
+      ready: legacy ? "1" : "",
     };
     await db.withExclusiveTransactionAsync(async (tx) => {
       await tx.execAsync(schema);
@@ -256,6 +265,26 @@ export async function save(
       throw Error("Changed");
     for (const e of rows) {
       const f = JSON.parse(e.data);
+      if (e.kind === "Payment" && f.type === "Settlement") {
+        const bounds = settlementBounds(f);
+        if (!bounds && !(old && JSON.parse(old.data).period === f.period))
+          throw Error("Check values");
+        const prior = await tx.getAllAsync<{ id: string; data: string }>(
+          "SELECT id,data FROM entries WHERE employer=? AND kind='Payment' AND json_extract(data,'$.type')='Settlement'",
+          e.employer,
+        );
+        if (
+          bounds &&
+          prior.some((other) => {
+            const same = settlementBounds(JSON.parse(other.data));
+            return (
+              same?.periodStart === bounds.periodStart &&
+              same?.periodEnd === bounds.periodEnd
+            );
+          })
+        )
+          throw Error("Duplicate");
+      }
       if (e.kind === "Work" || e.kind === "Attendance") {
         const conflict = await tx.getFirstAsync(
           "SELECT id FROM entries WHERE employer=? AND date=? AND ((kind='Work' AND ?=1) OR (kind='Attendance' AND json_extract(data,'$.wage')='1' AND ?='Work'))",

@@ -114,6 +114,7 @@ async function load(f: Filter, home = false) {
     periodSummary,
     units,
     counts,
+    anyWork,
   ] = await Promise.all([
     list(f),
     totals(f),
@@ -138,11 +139,13 @@ async function load(f: Filter, home = false) {
     totals(period),
     production(f),
     workCount(home ? { ...f, kind: "Work" } : f),
+    home ? workCount({ kind: "Work" }) : Promise.resolve({ count: 0, value: 0 }),
   ]);
   return {
     periodSummary,
     units,
     counts,
+    anyWork,
     rows,
     summary,
     through,
@@ -336,7 +339,7 @@ export function Home({ tab, go }: { tab: string; go: (page: string) => void }) {
       : t(key || "Unit");
   const graph = data?.graph || [];
   const amounts = graph.map((g) => g.amount).filter((x) => x > 0);
-  const goal = p.goal ? asCash(p.goal) : 0;
+  const goal = p.goal ? asCash(p.goal, p.currency) : 0;
   const filtered = !payments && !!(kind || method || search);
   const action = (page: string) =>
     open({ page, id: employer || p.employer, date: day || undefined });
@@ -547,6 +550,34 @@ export function Home({ tab, go }: { tab: string; go: (page: string) => void }) {
               />
               {home && (
                 <>
+                  {data!.anyWork.count === 0 && (
+                    <Card>
+                      <Row>
+                        <Fill>
+                          <Txt bold>{t("Record your first work")}</Txt>
+                          <Txt size={13} color={c.dim}>
+                            {t("Add work to start tracking your earnings.")}
+                          </Txt>
+                        </Fill>
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={t("Add work")}
+                          onPress={() => action("Work")}
+                          style={{
+                            minWidth: 48,
+                            minHeight: 48,
+                            borderRadius: 14,
+                            backgroundColor: c.blue,
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                        >
+                          <Icon name="plus" size={24} color="#FFFFFF" />
+                        </Pressable>
+                      </Row>
+                    </Card>
+                  )}
+                  <Txt bold size={16}>{t("This month")}</Txt>
                   <StatsGrid
                     stats={{
                       totalEntries: data!.counts.count,
@@ -889,7 +920,8 @@ export function Home({ tab, go }: { tab: string; go: (page: string) => void }) {
       contentContainerStyle={{ padding: 16, paddingBottom: 36 }}
       keyboardShouldPersistTaps="handled"
       ListEmptyComponent={
-        diary && !calendar && !day && graph.length > 0 ? null : (
+        (diary && !calendar && !day && graph.length > 0) ||
+        (home && data?.counts.count === 0) ? null : (
           <Card>
             <Txt center color={c.dim}>
               {t("No entries yet")}

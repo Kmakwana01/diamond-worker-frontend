@@ -1,4 +1,5 @@
 import Decimal from "decimal.js";
+import { currencyDigits, currencyScale } from "./locale";
 import {
   format,
   parseISO,
@@ -67,7 +68,7 @@ export const statuses = [
   "Weekly off",
 ];
 export const payments = ["Advance", "Partial", "Salary", "Settlement", "Other"];
-export const channels = ["Cash", "UPI", "Bank", "Cheque", "Other"];
+export const channels = ["Cash", "Bank", "Card", "Mobile money", "UPI", "Cheque", "Other"];
 export const bases = ["Fixed", "Calendar days", "Scheduled days"];
 export type Fields = Record<string, string>;
 function check(ok: boolean) {
@@ -76,17 +77,27 @@ function check(ok: boolean) {
 function num(s: string, places = 2) {
   check(
     typeof s === "string" &&
-      new RegExp("^\\d{1,11}(?:\\.\\d{1," + places + "})?$").test(s),
+      new RegExp(
+        "^\\d{1,11}" + (places ? "(?:\\.\\d{1," + places + "})?" : "") + "$",
+      ).test(s),
   );
   return new D(s);
 }
-function minor(n: Decimal) {
-  const x = n.mul(100).toDecimalPlaces(0).toNumber();
+function minor(n: Decimal, currency = "INR") {
+  const x = n.mul(currencyScale(currency)).toDecimalPlaces(0).toNumber();
   check(Number.isSafeInteger(x) && Math.abs(x) <= 1e12);
   return x;
 }
-export const asCash = (s: string) => minor(num(s));
-export const fromCash = (n: number) => new D(n).div(100).toFixed(2);
+export const asCash = (s: string, currency = "INR") => {
+  const digits = currencyDigits(currency);
+  check(digits !== null);
+  return minor(num(s, digits!), currency);
+};
+export const fromCash = (n: number, currency = "INR") => {
+  const digits = currencyDigits(currency);
+  check(digits !== null);
+  return new D(n).div(currencyScale(currency)).toFixed(digits!);
+};
 export function duration(start: string, end: string, rest: string) {
   const minutes = (s: string) => {
     check(/^([01]\d|2[0-3]):[0-5]\d$/.test(s));
@@ -115,7 +126,7 @@ export function calculate(kind: string, date: string, f: Fields) {
     });
   }
   if (kind !== "Work") {
-    const amount = asCash(f.amount);
+    const amount = asCash(f.amount, f.currency || "INR");
     check(amount > 0 || kind === "Opening");
     if (kind === "Payment")
       check(payments.includes(f.type) && channels.includes(f.channel));
@@ -160,7 +171,7 @@ export function calculate(kind: string, date: string, f: Fields) {
     check(ot.isInteger() && ot.lte(method === "Salary" ? 44640 : 1440));
     if (ot.gt(0)) gross = gross.plus(num(f.otRate, 6).mul(ot).div(60));
   }
-  const value = minor(gross);
+  const value = minor(gross, f.currency || "INR");
   check(value > 0 || method === "Salary");
   return value;
 }

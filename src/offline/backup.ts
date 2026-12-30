@@ -23,6 +23,7 @@ import {
   make,
 } from "./ledger";
 import { Fields, calculate, asCash, methods } from "./money";
+import { currencyDigits } from "./locale";
 type Snapshot = {
   format: "daily-work-1";
   settings: Fields;
@@ -142,9 +143,9 @@ export function validate(s: Snapshot) {
   requireValid(
     ["en", "hi", "gu"].includes(s.settings.lang) &&
       methods.includes(s.settings.method) &&
-      ["INR", "USD", "EUR", "GBP"].includes(s.settings.currency),
+      currencyDigits(s.settings.currency) !== null,
   );
-  if (s.settings.goal) asCash(s.settings.goal);
+  if (s.settings.goal) asCash(s.settings.goal, s.settings.currency);
   const ids = new Set(s.companies.map((c) => c.id));
   requireValid(
     ids.size === s.companies.length &&
@@ -185,7 +186,10 @@ export function validate(s: Snapshot) {
       requireValid(
         Number.isSafeInteger(v.created) &&
           Number.isSafeInteger(v.modified) &&
-          calculate(v.kind, v.date, f) === v.value,
+          calculate(v.kind, v.date, {
+            ...f,
+            currency: f.currency || s.settings.currency,
+          }) === v.value,
       );
     } else requireValid(methods.includes(f.method));
   }

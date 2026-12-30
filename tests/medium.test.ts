@@ -53,3 +53,19 @@ test("banner recovery needs a real return, exhausted retries and a full cooldown
   ] as const)
     assert.equal(canRecoverBanner(...args), false);
 });
+
+test("settlement boundaries normalize legacy monthly and report labels without altering old data", async () => {
+  const { settlementBounds } = await import("../src/offline/settlement");
+  assert.deepEqual(settlementBounds({ period: "2028-02" }), {
+    periodStart: "2028-02-01",
+    periodEnd: "2028-02-29",
+  });
+  assert.deepEqual(settlementBounds({ period: "2028-02-01 – 2028-02-29" }), {
+    periodStart: "2028-02-01",
+    periodEnd: "2028-02-29",
+  });
+  assert.equal(
+    settlementBounds({ period: "2028-02-30 – 2028-02-31" }),
+    undefined,
+  );
+});

@@ -46,7 +46,7 @@ const BalanceCard: React.FC<Props> = ({ balance, employerLabel, onChoose }) => {
             </Text>
           </Pressable>
           <Text style={[styles.balanceAmount, { color: c.ink }]}>
-            {formatCurrency(balance?.remainingBalance)}
+            {formatCurrency(Math.abs(balance?.remainingBalance || 0))}
           </Text>
         </View>
         <Pressable
