@@ -141,7 +141,7 @@ export function validate(s: Snapshot) {
   );
   fields(s.settings);
   requireValid(
-    ["en", "hi", "gu"].includes(s.settings.lang) &&
+    ["en", "hi", "gu", "es", "fr"].includes(s.settings.lang) &&
       methods.includes(s.settings.method) &&
       currencyDigits(s.settings.currency) !== null,
   );

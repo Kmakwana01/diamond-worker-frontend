@@ -1,6 +1,6 @@
 # Release preparation
 
-The current local candidate is version 3.1.16/code 26; the owner reports 3.1.8/code 18 is live, package com.kmsoftx.dailywork. The 3.1.11/code 21 candidate failed a release runtime startup check and must not be uploaded. Versions 3.1.0/code 10 and 3.0.0/code 9 have separate historical artifacts and evidence.
+The current local candidate is version 3.1.17/code 27; the owner reports 3.1.8/code 18 is live, package com.kmsoftx.dailywork. The 3.1.11/code 21 candidate failed a release runtime startup check and must not be uploaded. Versions 3.1.0/code 10 and 3.0.0/code 9 have separate historical artifacts and evidence. See `WORLDWIDE_LOCALE_317.md` for the locale expansion.
 
 This folder contains publication copy and release evidence. No production rollout or legal-page publication has been performed by this advertising integration work.
 

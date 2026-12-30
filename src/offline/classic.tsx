@@ -11,7 +11,7 @@ import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useTranslation } from "react-i18next";
 import { format, parseISO, differenceInCalendarDays } from "date-fns";
-import { enUS, hi, gu } from "date-fns/locale";
+import { enUS, es, fr, hi, gu } from "date-fns/locale";
 import MonthYearPickerModal from "../components/work/MonthYearPickerModal";
 import { useApp, Row, Fill, Txt, Card, Btn, Line } from "./ui";
 import { Entry, timeline } from "./ledger";
@@ -23,7 +23,7 @@ const purple = theme.colors.primary;
 const accent = ["#6C5CE7", "#00D9A3", "#FFB800", "#74B9FF"];
 function useDateLabel() {
   const { p } = useApp();
-  const locale = p.lang === "gu" ? gu : p.lang === "hi" ? hi : enUS;
+  const locale = p.lang === "gu" ? gu : p.lang === "hi" ? hi : p.lang === "es" ? es : p.lang === "fr" ? fr : enUS;
   return (date: Date, pattern: string) => format(date, pattern, { locale });
 }
 export function MonthBar({

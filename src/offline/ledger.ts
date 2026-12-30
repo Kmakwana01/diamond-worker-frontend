@@ -1,7 +1,7 @@
 import * as SQLite from "expo-sqlite";
 import { settlementBounds } from "./settlement";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { firstRunLocale, readDeviceLocale } from "./locale";
+import { firstRunLocale, preferredLanguage, readDeviceLocales } from "./locale";
 import { randomUUID } from "expo-crypto";
 import {
   calculate,
@@ -47,6 +47,7 @@ export type Filter = {
 };
 export const initial: Fields = {
   lang: "en",
+  langMode: "manual",
   theme: "Dark",
   currency: "INR",
   job: "Diamond",
@@ -117,13 +118,14 @@ async function open() {
       name = JSON.parse(user || "{}")?.name || "";
     } catch {}
     const legacy = !!(user || category);
-    const localDefaults = legacy ? undefined : firstRunLocale(readDeviceLocale());
+    const localDefaults = legacy ? undefined : firstRunLocale(readDeviceLocales());
     const prefs = {
       ...initial,
       ...localDefaults,
+      langMode: legacy ? "manual" : "auto",
       job,
       method: suggested(job),
-      lang: ["en", "gu", "hi"].includes(lang || "")
+      lang: ["en", "gu", "hi", "es", "fr"].includes(lang || "")
         ? lang!
         : legacy
           ? "en"
@@ -152,6 +154,19 @@ export async function setPrefs(p: Fields, db?: DB) {
     "INSERT OR REPLACE INTO settings VALUES(1,?)",
     JSON.stringify(p),
   );
+}
+export async function syncAutoLanguage(locales = readDeviceLocales()) {
+  const db = await database();
+  let changed = false;
+  await db.withExclusiveTransactionAsync(async (tx) => {
+    const current = await prefs(tx);
+    const next = preferredLanguage(locales);
+    if (current.langMode === "auto" && current.lang !== next) {
+      await setPrefs({ ...current, lang: next }, tx);
+      changed = true;
+    }
+  });
+  return changed;
 }
 export async function employers() {
   return (await database()).getAllAsync<Employer>(

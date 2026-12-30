@@ -9,7 +9,7 @@ import {
   asCash,
   fromCash,
 } from "../src/offline/money";
-import { currencyDigits, firstRunLocale, normalizeDecimalInput } from "../src/offline/locale";
+import { currencyDigits, firstRunLocale, normalizeDecimalInput, preferredLanguage } from "../src/offline/locale";
 const date = "2024-02-29";
 const work = (f: Fields) => calculate("Work", date, f);
 const samples: [Fields, number][] = [
@@ -93,9 +93,14 @@ test("invalid dates, precision, negatives and broken shifts", () => {
 });
 test("new diaries suggest phone currency and supported language", () => {
   assert.deepEqual(firstRunLocale({ languageTag: "gu-IN", currencyCode: "INR" }), { lang: "gu", currency: "INR" });
-  assert.deepEqual(firstRunLocale({ languageTag: "fr-CA", currencyCode: "CAD" }), { lang: "en", currency: "CAD" });
+  assert.deepEqual(firstRunLocale({ languageTag: "fr-CA", currencyCode: "CAD" }), { lang: "fr", currency: "CAD" });
   assert.deepEqual(firstRunLocale({ languageTag: "ja-JP", currencyCode: "JPY" }), { lang: "en", currency: "JPY" });
   assert.deepEqual(firstRunLocale({ languageTag: "en-US" }), { lang: "en", currency: "USD" });
+  assert.deepEqual(firstRunLocale([
+    { languageTag: "fr-CA", currencyCode: "CAD" },
+    { languageTag: "hi-IN", currencyCode: "INR" },
+  ]), { lang: "fr", currency: "CAD" });
+  assert.equal(preferredLanguage([{ languageTag: "es-MX" }]), "es");
   assert.equal(normalizeDecimalInput("12,50", ","), "12.50");
 });
 test("currency minor units follow ISO precision without converting values", () => {

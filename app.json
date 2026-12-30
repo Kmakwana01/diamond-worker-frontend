@@ -2,7 +2,7 @@
   "expo": {
     "name": "Daily Work",
     "slug": "diamond-work",
-    "version": "3.1.16",
+    "version": "3.1.17",
     "description": "Offline work diary, earnings, attendance and salary statements",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -46,7 +46,7 @@
     },
     "android": {
       "package": "com.kmsoftx.dailywork",
-      "versionCode": 26,
+      "versionCode": 27,
       "compileSdkVersion": 36,
       "targetSdkVersion": 36,
       "minSdkVersion": 24,

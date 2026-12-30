@@ -1,0 +1,127 @@
+{
+  "categories": {
+    "carpenter": "Menuisier",
+    "diamondWorker": "Ouvrier du diamant",
+    "electrician": "Électricien",
+    "mason": "Maçon",
+    "painter": "Peintre",
+    "plumber": "Plombier",
+    "worker": "Travailleur"
+  },
+  "common": {
+    "april": "Avril",
+    "august": "Août",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "date": "Date",
+    "december": "Décembre",
+    "error": "Erreur",
+    "february": "Février",
+    "january": "Janvier",
+    "july": "Juillet",
+    "jumpToCurrentMonth": "Aller au mois en cours",
+    "june": "Juin",
+    "march": "Mars",
+    "may": "Mai",
+    "month": "MOIS",
+    "november": "Novembre",
+    "october": "Octobre",
+    "selectMonthYear": "Choisir le mois et l'année",
+    "september": "Septembre",
+    "submit": "Enregistrer",
+    "tryAgain": "Veuillez réessayer",
+    "welcome": "Bienvenue",
+    "year": "ANNÉE"
+  },
+  "home": {
+    "accessKeyFeatures": "Accédez rapidement aux fonctions principales",
+    "addWork": "Ajouter un travail",
+    "allWork": "Tous les travaux",
+    "analytics": "Analyses",
+    "avgPerEntry": "Moyenne par opération",
+    "earned": "Gagné",
+    "entries": "Opérations",
+    "paid": "Payé",
+    "payment": "Paiement",
+    "quickActions": "Actions rapides",
+    "quickEntry": "Saisie rapide",
+    "statistics": "Statistiques",
+    "totalBalance": "Solde total",
+    "viewEntries": "Voir les opérations",
+    "viewPayments": "Voir les paiements",
+    "welcomeBack": "Bon retour !"
+  },
+  "payment": {
+    "managePayments": "Gérer les paiements et opérations",
+    "recordPayment": "Enregistrer un paiement"
+  },
+  "profile": {
+    "accountSettings": "Vos paramètres",
+    "editProfile": "Modifier le profil",
+    "helpCenter": "Centre d'aide",
+    "language": "Langue",
+    "manageAccount": "Gérer vos informations",
+    "profile": "Profil",
+    "support": "Assistance",
+    "updateInfo": "Mettre à jour vos informations"
+  },
+  "reports": {
+    "export": { "title": "Exporter le rapport" },
+    "financial": {
+      "availableBalance": "Solde disponible",
+      "totalEarnings": "Gains totaux"
+    },
+    "greeting": "Résumé de l'activité",
+    "statistics": {
+      "dailyAvg": "Moyenne quotidienne",
+      "days": "jours",
+      "period": "Période",
+      "totalEntries": "Nombre d'opérations"
+    },
+    "title": "Rapports"
+  },
+  "work": {
+    "addFailed": "Impossible d'ajouter le travail",
+    "addSuccess": "Travail ajouté !",
+    "addWork": "Ajouter un travail",
+    "balance": "SOLDE",
+    "basedOnAllWork": "Calculé à partir de tous les travaux et paiements jusqu'au mois sélectionné",
+    "date": "DATE",
+    "earned": "GAGNÉ",
+    "fields": {
+      "dayWage": "Salaire journalier",
+      "itemsProduced": "Unités produites",
+      "materialCost": "Coût des matériaux",
+      "pieces": "Pièces",
+      "ratePerItem": "Tarif par unité",
+      "ratePerJob": "Tarif par tâche",
+      "ratePerPiece": "Tarif",
+      "serviceType": "Type de service",
+      "workType": "Type de travail"
+    },
+    "missingFields": "Renseignez tous les champs obligatoires",
+    "monthlyTotal": "TOTAL MENSUEL",
+    "overallRemaining": "Total restant",
+    "paid": "PAYÉ",
+    "placeholders": {
+      "items": "Saisir les unités",
+      "material": "Saisir le coût des matériaux",
+      "pieces": "Saisir les pièces",
+      "rate": "Saisir le tarif",
+      "wage": "Saisir le salaire"
+    },
+    "rate": "TARIF",
+    "short": {
+      "items": "Unités",
+      "material": "Matériaux",
+      "pieces": "Pièces",
+      "rate": "Tarif",
+      "service": "Service",
+      "type": "Type",
+      "wage": "Salaire"
+    },
+    "smartOverview": "Vue d'ensemble des travaux et paiements",
+    "totalEarnings": "Gains totaux",
+    "workEntries": "Opérations de travail"
+  }
+}

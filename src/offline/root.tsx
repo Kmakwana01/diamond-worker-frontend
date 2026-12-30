@@ -33,12 +33,13 @@ import {
   Employer,
   Template,
   setPrefs,
+  syncAutoLanguage,
 } from "./ledger";
 import { reconcileReminders, reminders } from "./reminders";
 import { kinds } from "./money";
 import { performOperation } from "./operation";
 import { translate } from "./words";
-import { currencyDigits, currencyScale, numberLocale, readDeviceLocale } from "./locale";
+import { currencyDigits, currencyScale, numberLocale, readDeviceLocale, readDeviceLocales } from "./locale";
 import { Settings, Setup } from "./settings";
 import { Form } from "./form";
 import { Home } from "./home";
@@ -114,6 +115,7 @@ function Diary() {
     try {
       lock.current = await protectedDiary();
       await protectDiaryScreen(lock.current);
+      await syncAutoLanguage().catch(() => false);
       await reload();
       status(lock.current ? "locked" : "ready");
     } catch (e) {
@@ -128,7 +130,13 @@ function Diary() {
       setForeground(s === "active");
       if (s === "background" && lock.current) status("locked");
       if (s === "active") {
-        setDeviceLocale(readDeviceLocale());
+        const locales = readDeviceLocales();
+        setDeviceLocale(locales[0] || {});
+        void syncAutoLanguage(locales)
+          .then((changed) => {
+            if (changed) return reload();
+          })
+          .catch(() => {});
         dispatch(nav.actions.refresh());
       }
     });

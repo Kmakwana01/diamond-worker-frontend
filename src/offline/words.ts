@@ -1,10 +1,15 @@
 import i18n from "../utils/i18n";
+import es from "../locales/offline-es.json";
+import fr from "../locales/offline-fr.json";
 const strings = `
 Suggested from your phone region. Check before saving work.|તમારા ફોનના વિસ્તાર મુજબ સૂચવ્યું છે. કામ સાચવતા પહેલાં તપાસો.|आपके फ़ोन के क्षेत्र के अनुसार सुझाया गया है। काम सहेजने से पहले जाँच लें।
+Choose your currency before saving work.|કામ સાચવતા પહેલાં તમારું ચલણ પસંદ કરો.|काम सहेजने से पहले अपनी मुद्रा चुनें।
+Saved currency for this diary.|આ ડાયરી માટે સાચવેલું ચલણ.|इस डायरी के लिए सहेजी गई मुद्रा।
 Currency cannot change after entries are saved. A new currency does not convert old amounts.|કામની નોંધો સાચવ્યા પછી ચલણ બદલી શકાતું નથી. નવું ચલણ જૂની રકમ બદલતું નથી.|काम की प्रविष्टियाँ सहेजने के बाद मुद्रा नहीं बदल सकती। नई मुद्रा पुरानी रकम नहीं बदलती।
 Currency code|ચલણ કોડ|मुद्रा कोड
 Enter a valid three-letter currency code.|માન્ય ત્રણ અક્ષરનો ચલણ કોડ લખો.|मान्य तीन अक्षरों वाला मुद्रा कोड लिखें।
-Language is suggested from your phone. Other languages use English for now.|ફોન મુજબ ભાષા સૂચવેલી છે. બીજી ભાષાઓમાં હમણાં અંગ્રેજી દેખાશે.|फ़ोन के अनुसार भाषा सुझाई गई है। अन्य भाषाओं में अभी अंग्रेज़ी दिखेगी।
+Auto uses a supported phone language. Other languages use English for now.|આપમેળે ફોનની ઉપલબ્ધ ભાષા વાપરે છે. બીજી ભાષાઓમાં હમણાં અંગ્રેજી દેખાશે.|अपने आप फ़ोन की उपलब्ध भाषा चुनी जाती है। अन्य भाषाओं में अभी अंग्रेज़ी दिखेगी।
+Phone language|ફોનની ભાષા|फ़ोन की भाषा
 Change|બદલો|बदलें
 Card|કાર્ડ|कार्ड
 Mobile money|મોબાઇલ મની|मोबाइल मनी
@@ -28,6 +33,7 @@ Advertisement|જાહેરાત|विज्ञापन
 Ad privacy choices|જાહેરાત ગોપનીયતા પસંદગીઓ|विज्ञापन की निजता के विकल्प
 Checking PIN…|પિન તપાસી રહ્યા છીએ…|पिन जाँचा जा रहा है…
 Use 6–12 digits for your PIN.|તમારા પિન માટે 6–12 અંકો વાપરો.|अपने पिन के लिए 6–12 अंक इस्तेमाल करें।
+PIN (6–12)|પિન (6–12)|पिन (6–12)
 The PINs do not match.|બંને પિન સરખા નથી.|दोनों पिन मेल नहीं खाते।
 Set up a screen lock in Android Settings first.|પહેલાં Android સેટિંગ્સમાં સ્ક્રીન લૉક સેટ કરો.|पहले Android सेटिंग्स में स्क्रीन लॉक सेट करें।
 Sun|રવિ|रवि
@@ -269,12 +275,18 @@ export const languages: Record<string, string> = {
   en: "English",
   gu: "ગુજરાતી",
   hi: "हिन्दी",
+  es: "Español",
+  fr: "Français",
 };
 Object.keys(languages).forEach((lang, i) =>
   i18n.addResourceBundle(
     lang,
     "offline",
-    Object.fromEntries(strings.map((row) => [row[0], row[i]])),
+    lang === "es"
+      ? es
+      : lang === "fr"
+        ? fr
+        : Object.fromEntries(strings.map((row) => [row[0], row[i]])),
   ),
 );
 export const translate = (lng: string) => (key: string) =>

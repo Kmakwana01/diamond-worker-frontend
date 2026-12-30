@@ -1,0 +1,127 @@
+{
+  "categories": {
+    "carpenter": "Carpintero",
+    "diamondWorker": "Trabajador de diamantes",
+    "electrician": "Electricista",
+    "mason": "Albañil",
+    "painter": "Pintor",
+    "plumber": "Fontanero",
+    "worker": "Trabajador"
+  },
+  "common": {
+    "april": "Abril",
+    "august": "Agosto",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "date": "Fecha",
+    "december": "Diciembre",
+    "error": "Error",
+    "february": "Febrero",
+    "january": "Enero",
+    "july": "Julio",
+    "jumpToCurrentMonth": "Ir al mes actual",
+    "june": "Junio",
+    "march": "Marzo",
+    "may": "Mayo",
+    "month": "MES",
+    "november": "Noviembre",
+    "october": "Octubre",
+    "selectMonthYear": "Seleccionar mes y año",
+    "september": "Septiembre",
+    "submit": "Guardar",
+    "tryAgain": "Inténtalo de nuevo",
+    "welcome": "Bienvenido",
+    "year": "AÑO"
+  },
+  "home": {
+    "accessKeyFeatures": "Accede al instante a las funciones principales",
+    "addWork": "Añadir trabajo",
+    "allWork": "Todos los trabajos",
+    "analytics": "Análisis",
+    "avgPerEntry": "Promedio por registro",
+    "earned": "Ganado",
+    "entries": "Registros",
+    "paid": "Pagado",
+    "payment": "Pago",
+    "quickActions": "Acciones rápidas",
+    "quickEntry": "Registro rápido",
+    "statistics": "Estadísticas",
+    "totalBalance": "Saldo total",
+    "viewEntries": "Ver registros",
+    "viewPayments": "Ver pagos",
+    "welcomeBack": "¡Bienvenido de nuevo!"
+  },
+  "payment": {
+    "managePayments": "Gestiona pagos y movimientos",
+    "recordPayment": "Registrar pago"
+  },
+  "profile": {
+    "accountSettings": "Tus ajustes",
+    "editProfile": "Editar perfil",
+    "helpCenter": "Centro de ayuda",
+    "language": "Idioma",
+    "manageAccount": "Gestiona tus datos",
+    "profile": "Perfil",
+    "support": "Soporte",
+    "updateInfo": "Actualiza tu información"
+  },
+  "reports": {
+    "export": { "title": "Exportar informe" },
+    "financial": {
+      "availableBalance": "Saldo disponible",
+      "totalEarnings": "Ganancias totales"
+    },
+    "greeting": "Resumen de actividad",
+    "statistics": {
+      "dailyAvg": "Promedio diario",
+      "days": "días",
+      "period": "Período",
+      "totalEntries": "Registros totales"
+    },
+    "title": "Informes"
+  },
+  "work": {
+    "addFailed": "No se pudo añadir el trabajo",
+    "addSuccess": "¡Trabajo añadido!",
+    "addWork": "Añadir trabajo",
+    "balance": "SALDO",
+    "basedOnAllWork": "Basado en todos los trabajos y pagos hasta el mes seleccionado",
+    "date": "FECHA",
+    "earned": "GANADO",
+    "fields": {
+      "dayWage": "Jornal diario",
+      "itemsProduced": "Unidades producidas",
+      "materialCost": "Costo de materiales",
+      "pieces": "Piezas",
+      "ratePerItem": "Tarifa por unidad",
+      "ratePerJob": "Tarifa por tarea",
+      "ratePerPiece": "Tarifa",
+      "serviceType": "Tipo de servicio",
+      "workType": "Tipo de trabajo"
+    },
+    "missingFields": "Completa todos los campos obligatorios",
+    "monthlyTotal": "TOTAL MENSUAL",
+    "overallRemaining": "Total pendiente",
+    "paid": "PAGADO",
+    "placeholders": {
+      "items": "Escribe las unidades",
+      "material": "Escribe el costo del material",
+      "pieces": "Escribe las piezas",
+      "rate": "Escribe la tarifa",
+      "wage": "Escribe el jornal"
+    },
+    "rate": "TARIFA",
+    "short": {
+      "items": "Unidades",
+      "material": "Material",
+      "pieces": "Piezas",
+      "rate": "Tarifa",
+      "service": "Servicio",
+      "type": "Tipo",
+      "wage": "Jornal"
+    },
+    "smartOverview": "Resumen de todos los trabajos y pagos",
+    "totalEarnings": "Ganancias totales",
+    "workEntries": "Registros de trabajo"
+  }
+}

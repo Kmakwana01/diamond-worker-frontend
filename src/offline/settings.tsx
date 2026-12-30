@@ -59,7 +59,7 @@ import {
   finishRecoveryCleanup,
 } from "./backup";
 import { languages } from "./words";
-import { currencyDigits } from "./locale";
+import { currencyDigits, preferredLanguage, readDeviceLocale, readDeviceLocales, numberLocale } from "./locale";
 import { occupation, weekdays } from "./form";
 import {
   Btn,
@@ -88,10 +88,12 @@ function CurrencyChoice({
   value,
   set,
   locked = false,
+  hint,
 }: {
   value: string;
   set: (currency: string) => void;
   locked?: boolean;
+  hint: string;
 }) {
   const { t, c } = useApp();
   const [editing, show] = useState(false);
@@ -101,13 +103,25 @@ function CurrencyChoice({
     .filter((currency) => currencyDigits(currency) !== null)
     .filter((currency) => !code || currency.includes(code))
     .slice(0, 18);
+  const displayLocale = numberLocale(readDeviceLocale());
+  const labels = options.map((currency) => {
+    try {
+      const symbol = new Intl.NumberFormat(displayLocale, {
+        style: "currency",
+        currency,
+      }).formatToParts(0).find((part) => part.type === "currency")?.value;
+      return symbol && symbol !== currency ? `${currency} · ${symbol}` : currency;
+    } catch {
+      return currency;
+    }
+  });
   return (
     <Card>
       <Row>
         <Fill>
           <Txt bold>{t("Currency")} · {value}</Txt>
           <Txt color={c.dim} size={13}>
-            {t("Suggested from your phone region. Check before saving work.")}
+            {t(hint)}
           </Txt>
         </Fill>
         {!locked && <Btn label="Change" on={() => show(!editing)} />}
@@ -120,7 +134,7 @@ function CurrencyChoice({
       {editing && !locked && (
         <>
           <Input label="Currency code" value={query} set={search} />
-          <Options grid items={options} value={value} set={(currency) => {
+          <Options grid items={options} labels={labels} value={value} set={(currency) => {
             set(currency);
             show(false);
             search("");
@@ -141,6 +155,7 @@ export function Setup({ first = false }: { first?: boolean }) {
   const [jobChosen, chooseJob] = useState(false);
   const [q, search] = useState("");
   const [hasEntries, setHasEntries] = useState(!first);
+  const phoneLanguage = preferredLanguage(readDeviceLocales());
   useEffect(() => {
     if (first) return;
     database()
@@ -175,12 +190,14 @@ export function Setup({ first = false }: { first?: boolean }) {
     <Options
       grid
       label={first ? "Choose your language" : "Language"}
-      items={Object.keys(languages)}
-      labels={Object.values(languages)}
-      value={p.lang}
-      set={(lang) => {
-        set({ ...f, lang });
-        update({ ...p, lang });
+      items={["auto", ...Object.keys(languages)]}
+      labels={[`${t("Phone language")} (${languages[phoneLanguage]})`, ...Object.values(languages)]}
+      value={p.langMode === "auto" ? "auto" : p.lang}
+      set={(choice) => {
+        const langMode = choice === "auto" ? "auto" : "manual";
+        const lang = choice === "auto" ? phoneLanguage : choice;
+        set({ ...f, lang, langMode });
+        update({ ...p, lang, langMode });
       }}
     />
   );
@@ -218,6 +235,11 @@ export function Setup({ first = false }: { first?: boolean }) {
       value={f.currency}
       set={(currency) => change({ currency })}
       locked={!first && hasEntries}
+      hint={first
+        ? currencyDigits((readDeviceLocale().currencyCode || "").toUpperCase()) !== null
+          ? "Suggested from your phone region. Check before saving work."
+          : "Choose your currency before saving work."
+        : "Saved currency for this diary."}
     />
   );
   if (!first)
@@ -358,7 +380,7 @@ export function Setup({ first = false }: { first?: boolean }) {
             </Txt>
             {languagesUI}
             <Txt center color={c.dim} size={13}>
-              {t("Language is suggested from your phone. Other languages use English for now.")}
+              {t("Auto uses a supported phone language. Other languages use English for now.")}
             </Txt>
             {currency}
           </>
@@ -768,7 +790,7 @@ export function Settings({ page }: { page: string }) {
   if (page === "Help")
     return (
       <>
-        <Head label="Daily Work 3.1.16" />
+        <Head label="Daily Work 3.1.17" />
         <Txt>
           {t(
             "Add work to earn. Record only money received as payments. Back up before uninstalling.",
@@ -803,10 +825,14 @@ export function Settings({ page }: { page: string }) {
       <Options
         grid
         label="Language"
-        items={Object.keys(languages)}
-        labels={Object.values(languages)}
-        value={p.lang}
-        set={(lang) => run(() => setPrefs({ ...p, lang }))}
+        items={["auto", ...Object.keys(languages)]}
+        labels={[`${t("Phone language")} (${languages[preferredLanguage(readDeviceLocales())]})`, ...Object.values(languages)]}
+        value={p.langMode === "auto" ? "auto" : p.lang}
+        set={(choice) => run(() => setPrefs({
+          ...p,
+          langMode: choice === "auto" ? "auto" : "manual",
+          lang: choice === "auto" ? preferredLanguage(readDeviceLocales()) : choice,
+        }))}
       />
     );
   return (
