@@ -114,7 +114,6 @@ async function load(f: Filter, home = false) {
     periodSummary,
     units,
     counts,
-    anyWork,
   ] = await Promise.all([
     list(f),
     totals(f),
@@ -139,13 +138,11 @@ async function load(f: Filter, home = false) {
     totals(period),
     production(f),
     workCount(home ? { ...f, kind: "Work" } : f),
-    home ? workCount({ kind: "Work" }) : Promise.resolve({ count: 0, value: 0 }),
   ]);
   return {
     periodSummary,
     units,
     counts,
-    anyWork,
     rows,
     summary,
     through,
@@ -550,33 +547,6 @@ export function Home({ tab, go }: { tab: string; go: (page: string) => void }) {
               />
               {home && (
                 <>
-                  {data!.anyWork.count === 0 && (
-                    <Card>
-                      <Row>
-                        <Fill>
-                          <Txt bold>{t("Record your first work")}</Txt>
-                          <Txt size={13} color={c.dim}>
-                            {t("Add work to start tracking your earnings.")}
-                          </Txt>
-                        </Fill>
-                        <Pressable
-                          accessibilityRole="button"
-                          accessibilityLabel={t("Add work")}
-                          onPress={() => action("Work")}
-                          style={{
-                            minWidth: 48,
-                            minHeight: 48,
-                            borderRadius: 14,
-                            backgroundColor: c.blue,
-                            alignItems: "center",
-                            justifyContent: "center",
-                          }}
-                        >
-                          <Icon name="plus" size={24} color="#FFFFFF" />
-                        </Pressable>
-                      </Row>
-                    </Card>
-                  )}
                   <Txt bold size={16}>{t("This month")}</Txt>
                   <StatsGrid
                     stats={{
