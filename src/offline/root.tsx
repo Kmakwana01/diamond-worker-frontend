@@ -1,5 +1,6 @@
 import AppHeader from "../components/common/AppHeader";
 import i18n from "../utils/i18n";
+import * as SplashScreen from "expo-splash-screen";
 import { protectedDiary, protectDiaryScreen, Unlock } from "./privacy";
 import React, {
   useEffect,
@@ -45,6 +46,7 @@ import { Form } from "./form";
 import { Home } from "./home";
 import { Advertising, DiaryBanner } from "./ads";
 import { BottomNavigation } from "./navigation";
+void SplashScreen.preventAutoHideAsync().catch(() => {});
 const nav = createSlice({
   name: "diary",
   initialState: { tab: "Home", rev: 0 },
@@ -142,6 +144,9 @@ function Diary() {
     });
     return () => sub.remove();
   }, []);
+  useEffect(() => {
+    if (state !== "loading") void SplashScreen.hideAsync().catch(() => {});
+  }, [state]);
   useEffect(() => {
     // Neither first-run setup nor unlocking is an app-open placement.
     if (state === "locked" || (state === "ready" && !p.ready))

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Daily Work",
     "slug": "diamond-work",
-    "version": "3.1.17",
+    "version": "3.1.19",
     "description": "Offline work diary, earnings, attendance and salary statements",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -14,7 +14,7 @@
         {
           "image": "./assets/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#F4F2FF"
+          "backgroundColor": "#F7F6FF"
         }
       ],
       "expo-sqlite",
@@ -42,11 +42,11 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F4F2FF"
+      "backgroundColor": "#F7F6FF"
     },
     "android": {
       "package": "com.kmsoftx.dailywork",
-      "versionCode": 27,
+      "versionCode": 29,
       "compileSdkVersion": 36,
       "targetSdkVersion": 36,
       "minSdkVersion": 24,
@@ -69,7 +69,7 @@
       "splash": {
         "image": "./assets/splash-icon.png",
         "resizeMode": "contain",
-        "backgroundColor": "#F4F2FF"
+        "backgroundColor": "#F7F6FF"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
@@ -88,7 +88,7 @@
       "splash": {
         "image": "./assets/splash-icon.png",
         "resizeMode": "contain",
-        "backgroundColor": "#F4F2FF"
+        "backgroundColor": "#F7F6FF"
       },
       "supportsTablet": true,
       "bundleIdentifier": "com.kmsoftx.dailywork"

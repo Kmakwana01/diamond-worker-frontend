@@ -790,7 +790,7 @@ export function Settings({ page }: { page: string }) {
   if (page === "Help")
     return (
       <>
-        <Head label="Daily Work 3.1.17" />
+        <Head label="Daily Work 3.1.19" />
         <Txt>
           {t(
             "Add work to earn. Record only money received as payments. Back up before uninstalling.",
