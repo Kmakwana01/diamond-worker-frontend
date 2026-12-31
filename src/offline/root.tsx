@@ -398,6 +398,7 @@ function Diary() {
                 />
               )}
               <Home key={tab} tab={tab} go={go} />
+              <BottomNavigation tab={tab} dark={dark} go={go} />
               <DiaryBanner
                 visible={
                   state === "ready" &&
@@ -407,7 +408,6 @@ function Diary() {
                   tabs.includes(tab)
                 }
               />
-              <BottomNavigation tab={tab} dark={dark} go={go} />
               {panel && (
                 <Sheet
                   visible={state === "ready" && foreground}

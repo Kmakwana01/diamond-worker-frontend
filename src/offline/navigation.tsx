@@ -1,6 +1,5 @@
-import React, { Fragment, useState } from "react";
+import React, { Fragment } from "react";
 import { Pressable, View } from "react-native";
-import Svg, { Path } from "react-native-svg";
 import Icon from "react-native-vector-icons/MaterialCommunityIcons";
 import { useApp } from "./ui";
 
@@ -21,35 +20,27 @@ export function BottomNavigation({
   go: (page: string) => void;
 }) {
   const { c, t, busy } = useApp();
-  const [width, setWidth] = useState(0);
-  const center = width / 2;
   const surface = dark ? "#12121C" : c.card;
-  // The raised button stays inside this reserved area, away from the banner
-  // and scroll content above. The shaped bar makes a real cradle around it.
-  const outline = `M0 34 H${center - 50}
-    C${center - 36} 34 ${center - 42} 80 ${center} 80
-    C${center + 42} 80 ${center + 36} 34 ${center + 50} 34
-    H${width} V96 H0 Z`;
   return (
-    <View
-      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
-      style={{ height: 96, backgroundColor: c.bg }}
-    >
-      {width > 0 && (
-        <Svg
-          pointerEvents="none"
-          width={width}
-          height={96}
-          style={{ position: "absolute" }}
-        >
-          <Path d={outline} fill={surface} stroke={c.line} strokeWidth={1} />
-        </Svg>
-      )}
+    <View style={{ height: 82, marginTop: -20, zIndex: 2 }}>
+      <View
+        pointerEvents="none"
+        style={{
+          position: "absolute",
+          top: 20,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: surface,
+          borderTopWidth: 1,
+          borderTopColor: c.line,
+        }}
+      />
       <View
         style={{
           flexDirection: "row",
           paddingHorizontal: 8,
-          marginTop: 34,
+          marginTop: 20,
           height: 62,
         }}
       >
@@ -101,7 +92,7 @@ export function BottomNavigation({
         android_ripple={{ color: "#A29BFE", borderless: true, radius: 32 }}
         style={({ pressed }) => ({
           position: "absolute",
-          top: 8,
+          top: 0,
           left: "50%",
           marginLeft: -32,
           width: 64,
@@ -110,6 +101,8 @@ export function BottomNavigation({
           alignItems: "center",
           justifyContent: "center",
           backgroundColor: "#6C5CE7",
+          borderWidth: 3,
+          borderColor: surface,
           opacity: busy ? 0.5 : 1,
           transform: [{ scale: pressed ? 0.95 : 1 }],
           elevation: 6,

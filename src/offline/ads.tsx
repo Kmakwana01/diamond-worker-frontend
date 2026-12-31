@@ -11,7 +11,6 @@ import {
   Alert,
   AppState,
   Platform,
-  Text,
   View,
   useWindowDimensions,
 } from "react-native";
@@ -355,7 +354,7 @@ export function Advertising({
 }
 
 function BannerSlot({ visible }: { visible: boolean }) {
-  const { c, t } = useApp();
+  const { c } = useApp();
   const { width } = useWindowDimensions();
   const [height, setHeight] = useState(
     Math.min(90, Math.max(50, Math.round((width * 50) / 320))),
@@ -392,12 +391,11 @@ function BannerSlot({ visible }: { visible: boolean }) {
   return (
     <View
       style={{
-        backgroundColor: c.bg,
-        borderTopWidth: 1,
-        borderBottomWidth: 1,
-        borderColor: c.line,
+        backgroundColor: "#FFFFFF",
+        borderTopWidth: 2,
+        borderTopColor: c.line,
         alignItems: "center",
-        minHeight: height + 18,
+        minHeight: height + 2,
       }}
     >
       <BannerAd
@@ -416,18 +414,6 @@ function BannerSlot({ visible }: { visible: boolean }) {
           setFailed(true);
         }}
       />
-      <Text
-        style={{
-          color: c.dim,
-          fontSize: 10,
-          lineHeight: 12,
-          paddingVertical: 2,
-          width: "100%",
-          textAlign: "center",
-        }}
-      >
-        {t("Advertisement")}
-      </Text>
     </View>
   );
 }
